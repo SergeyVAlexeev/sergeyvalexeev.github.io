@@ -161,3 +161,29 @@ h1{letter-spacing:-.034em}
 aside nav{font-size:13px}
 pre{white-space:pre-wrap;word-break:break-word}
 }
+:root{color-scheme:light dark}
+@media screen and (prefers-color-scheme:dark){
+ :root{--paper:#131a19;--ink:#edf2ee;--dim:#bac8c3;--g:#78ddc5;--pale:#193d36;--r:#374942;--surface:#1b2523;--control:#c1cceb}
+ button,.btn{border-color:#688f85}
+ button[aria-pressed=true],.primary,.primary:hover{color:#10221e}
+ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline-color:#ffbf89}
+ figure,.skip:focus,thead,.formula,#navline,pre,.prompt{background:var(--surface)}
+ .tint{color:var(--g)}
+ .legend{color:var(--control)}
+ .cluster button[aria-pressed=true]{color:var(--ink)}
+ #stage [fill="#006557"]{fill:var(--g)}
+ #stage [stroke="#006557"]{stroke:var(--g)}
+ #stage [fill="#394960"]{fill:var(--control)}
+ #stage [stroke="#394960"]{stroke:var(--control)}
+ #stage [fill="#4a5e60"],#stage [fill="#2e4242"]{fill:var(--ink)}
+ #stage [stroke="#4a5e60"],#stage [stroke="#81938e"]{stroke:var(--dim)}
+ /* Keep the downloadable SVG on white and the published plots in their original colours. */
+ #distribution>rect{fill:var(--surface)}
+ #distribution g rect{fill:var(--g)}
+ #distribution g rect[fill="#58736c"]{fill:#9bb7b0}
+ #distribution text{stroke:var(--surface);fill:var(--ink)}
+ #distribution path[stroke="white"]{stroke:var(--surface)}
+ #distribution path[stroke="#1e3a31"]{stroke:var(--dim)}
+ #panel{background:white}
+}
+@media print{:root{color-scheme:light}}

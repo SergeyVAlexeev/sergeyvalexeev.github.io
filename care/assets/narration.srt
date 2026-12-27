@@ -291,21 +291,25 @@ is sensitive to the
 method of analysis.
 
 67
-00:03:11,176 --> 00:03:15,611
-You can build CARE directly into
-your statistical analysis plan.
+00:03:11,176 --> 00:03:12,670
+The trial you actually run
 
 68
-00:03:15,611 --> 00:03:18,268
-In pragmatic trials, the clinics
-you actually recruit
+00:03:12,670 --> 00:03:15,790
+can look very different
+from the trial you simulated.
 
 69
-00:03:18,268 --> 00:03:21,156
-can look very different
-from those you simulated.
+00:03:15,790 --> 00:03:18,850
+And unless you check,
+you may never know.
 
 70
-00:03:21,156 --> 00:03:24,295
-CARE gives you a plan for what
-to do when that happens.
+00:03:18,850 --> 00:03:21,590
+Build CARE into your
+statistical analysis plan,
+
+71
+00:03:21,590 --> 00:03:24,075
+especially in pragmatic
+cluster trials.
