@@ -33,20 +33,20 @@ let left=step<2?clinics():chart(step===3||extra)
 let side='<div class="k">Clinic '+a.c+' · '+arm(a)+'</div>'
 if(step===0){
 left+='<div class="buttons"><button id="toggle">'+(weights?'Show patient counts':'Show treatment weights')+'</button><button id="twin">Compare 78-patient clinics</button></div>'
-side+='<div class="figure">'+a.n+' patients</div><div class="row">Partial leverage <strong>'+pct(a)+'</strong></div><p>Clinics 1 and 7 each contributed 78 patients at follow-up, yet their shares are 25.2% and 9.4%. Size alone cannot tell you how much a clinic matters.</p><p class="small">In your SAP, compare actual recruitment with what you assumed at design.</p>'
+side+='<div class="figure">'+a.n+' patients</div><div class="row">Partial leverage <strong>'+pct(a)+'</strong></div><p>Clinics 1 and 7 each contributed 78 patients at follow-up, yet their shares are 25.2% and 9.4%. Size alone cannot tell you how much a clinic matters.</p><p class="small">Compare the two clinics with 78 patients. Then check what happens when each is omitted.</p>'
 }else if(step===1){
 left+=scale()+'<div class="buttons"><button id="toggle" class="primary">'+(omit?'Restore clinic '+a.c:'Omit clinic '+a.c)+'</button><button id="twin">Compare 78-patient clinics</button></div>'
 side+='<div class="figure">'+fmt(omit?a.loo:-1.079)+' points</div><div class="k">'+(omit?'Without clinic '+a.c:'All 16 clinics')+'</div><p>'+(omit?'With all clinics the estimate is −1.079. Omitting this one makes the apparent benefit '+(a.loo < -1.079?'larger.':'smaller.'):'The full estimate favours treatment by just over one point. The vertical tick marks this estimate throughout.')+'</p><p class="small">CV3 uses all 16 deletion estimates to measure uncertainty. This check gives no reason by itself to exclude a clinic.</p>'
 }else if(step===2){
 left+='<div class="buttons"><button class="primary" id="toggle">'+(extra?'Show Apply alone':'Add exchangeable GEE')+'</button></div>'
-side='<div class="k">Optional step</div><h3>'+(extra?'Two choices changed':'Start with Apply')+'</h3><p>'+(extra?'The exchangeable GEE assumes a common within-clinic correlation and uses CV1 instead of CV3. You cannot attribute the narrower interval to correlation alone.':'The GLM interval includes both improvement and a small worsening. The trial authors’ approach adds assumptions. Explore it alongside Apply.')+'</p><p class="small">Unequal clinic sizes alone do not disprove exchangeability. Document your reason for refining in advance.</p>'
+side='<div class="k">Optional step</div><h3>'+(extra?'Two choices changed':'Start with Apply')+'</h3><p>'+(extra?'The exchangeable GEE assumes a common within-clinic correlation and uses CV1 instead of CV3. You cannot attribute the narrower interval to correlation alone.':'The GLM interval includes both improvement and a small worsening. The trial authors’ approach adds assumptions. Explore it alongside Apply.')+'</p><p class="small">Unequal clinic sizes alone do not disprove exchangeability. Ask what evidence supports a common correlation.</p>'
 }else{
 side='<div class="k">Table 11 · nine months</div><h3>Same direction, different certainty</h3><p>Only the GEE interval excludes zero. With 16 clinics and concentrated influence, the paper gives greater weight to the wider CV3 interval.</p><details><summary>See suggested abstract wording</summary><blockquote>“Both analyses suggest a modest improvement in symptoms. The evidence for that improvement is sensitive to the method of analysis.”</blockquote></details>'
 }
 Q('#stage').innerHTML='<h3>'+title+'</h3><p>'+lead+'</p><div class="split"><div>'+left+'</div><div class="side" aria-live="polite">'+side+'</div></div>'
 Q('#back').disabled=step===0;Q('#back').style.visibility=step?'visible':'hidden'
 Q('#position').textContent=(step+1)+' / 4   ·   '+names[step]
-Q('#next').textContent=step===3?'SAP template ↑':names[step+1]+' →'
+Q('#next').textContent=step===3?'Inspect the diagnostic table ↓':names[step+1]+' →'
 }
 function go(i){step=i;weights=false;omit=false;extra=false;render();tabs.children[i].focus({preventScroll:true});tabs.scrollIntoView({block:'start'})}
 tabs.onclick=e=>{let b=e.target.closest('button');if(b)go(+b.dataset.step)}
@@ -58,7 +58,7 @@ else if(el.id==='twin'){pick=pick===14?15:14;if(step===1)omit=true}
 else if(step===0)weights=!weights;else if(step===1)omit=!omit;else extra=!extra
 render();Q(sel).focus({preventScroll:true})}
 Q('#back').onclick=()=>go(step-1)
-Q('#next').onclick=()=>{if(step===3){location.hash='sap'}else go(step+1)}
+Q('#next').onclick=()=>{if(step===3){location.hash='diagnostics'}else go(step+1)}
 Q('#copy').onclick=async()=>{let p=Q('#prompt');try{await navigator.clipboard.writeText(p.innerText);Q('#notice').textContent='Copied.'}catch{let r=document.createRange();r.selectNodeContents(p);let s=getSelection();s.removeAllRanges();s.addRange(r);Q('#notice').textContent='Text selected. Use Copy.'}}
 render()
 
@@ -217,7 +217,7 @@ new ResizeObserver(paint).observe(svg)
 const route=Q('#routeText').textContent
 function toggleRefine(){
   Q('#flow .optional').hidden=!Q('#refinement').checked
-  Q('#routeText').textContent=Q('#refinement').checked?route:'Without Refine, go straight from Apply to Evaluate. Explain why the first analysis answered the question and why no further modelling was needed.'
+  Q('#routeText').textContent=Q('#refinement').checked?route:'Without Refine, go straight from Apply to Evaluate. Use this route when no other model is required or justified.'
 }
 Q('#refinement').onchange=toggleRefine
 toggleRefine()
