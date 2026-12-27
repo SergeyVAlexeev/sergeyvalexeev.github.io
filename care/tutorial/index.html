@@ -11,8 +11,8 @@
 <meta property="og:url" content="https://www.alexeev.pw/care/tutorial/">
 <meta property="og:description" content="What changes when a few clinics recruit most of the patients? Explore the published simulations, work through a real trial and write CARE into your analysis plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="tutorial.css?v=17">
-<script src="tutorial.js?v=16" defer></script></head>
+<link rel="stylesheet" href="tutorial.css?v=18">
+<script src="tutorial.js?v=18" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to tutorial</a>
 <nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="../" id="film">Watch film <span>3:29</span></a></div></nav>
 <div class="layout">
@@ -62,11 +62,11 @@
 <div class="graph">
 <div class="simhead">False-positive rate <span>5% target</span></div>
 <svg id="simPlot" role="img" aria-labelledby="simTitle simDesc"></svg>
-<div class="simaxis"><span>Equal sizes</span><span>Clinic size imbalance (γ)</span><span>More uneven</span></div>
+<div class="simaxis"><span>Equal sizes</span><span><span class="axis-prefix">Clinic size </span>imbalance (<math aria-label="gamma"><mi>γ</mi></math>)</span><span>More uneven</span></div>
 </div>
 <div class="simkey"><div class="simhead">Compare with CV3</div><div id="methods" role="group" aria-label="Select a comparison method"></div></div>
 </div>
-<div class="transport"><button id="simPlay" type="button">▶ Play</button><input id="gamma" aria-label="Clinic size imbalance, gamma" type="range" min="0" max="6" step="1" value="6"><output for="gamma" id="gammaValue">γ = 6</output></div>
+<div class="transport"><button id="simPlay" type="button">▶ Play</button><input id="gamma" aria-label="Clinic size imbalance, gamma" type="range" min="0" max="6" step="1" value="6"><output for="gamma" id="gammaValue"><math><mi>γ</mi><mo>=</mo><mn id="gammaNumber">6</mn></math></output></div>
 <div id="meaning" aria-live="polite" aria-atomic="true"></div>
 <p class="small" id="explain"></p>
 <details><summary>See all seven settings for <span id="count">8</span> clinics</summary><div class="wide"><table id="rates"></table></div></details>
@@ -92,7 +92,7 @@
 <p class="small">Columns give the number of clinics. Bold marks the closest method in each column. The green row shows the cluster jackknife (CV3).</p>
 <p><strong>CV3 was the only one of these six methods to finish first or second at all four clinic counts.</strong> It came closest at 14 and 24 clinics. Mancl–DeRouen (MD) edged it out at 8 and 40. That consistency is why CARE starts with CV3 when you cannot predict the shape of the trial you will recruit.</p>
 <details><summary>What exactly did the simulations compare?</summary>
-<p>Each panel uses an identity-link generalised estimating equation (GEE) with working independence. Half the clinics received treatment. The average size was 30 patients, the intracluster correlation was 0.15, and the model included eight binary covariates. The total within each panel was fixed as imbalance increased from γ = 0 to 6.</p>
+<p>Each panel uses an identity-link generalised estimating equation (GEE) with working independence. Half the clinics received treatment. The average size was 30 patients, the intracluster correlation was 0.15, and the model included eight binary covariates. The total within each panel was fixed as imbalance increased from <math><mi>γ</mi><mo>=</mo><mn>0</mn></math> to 6.</p>
 <p>CV1 is a conventional cluster-robust variance estimator. MD, FG, KC and MBN denote corrections by Mancl and DeRouen, Fay and Graubard, Kauermann and Carroll, and Morel and colleagues. CV3 uses the cluster jackknife. The original plots label it CV3*. Their shaded area marks rates up to the nominal level (NL).</p>
 <p>All fits in this comparison converged. The paper separately examines failed fits with exchangeable GEE and with targeted maximum likelihood estimation (Figures 2 and 7). A procedure failing to produce an estimate is a different problem from a test rejecting too often. The table above includes the six corrections compared at all four cluster counts.</p>
 <p>These simulations assess false positives under the settings studied. They cannot establish which method is most powerful or guarantee 5% in your particular design.</p></details>
@@ -108,10 +108,10 @@
 <details><summary>How does the cluster jackknife work?</summary>
 <p>Estimate the treatment coefficient with all clinics, then refit the same model once for each clinic, leaving all its patients out together. For each refit, measure how far the new estimate is from the <em>full</em> estimate. Large shifts increase the standard error.</p>
 <p class="formula"><math display="block" aria-label="CV3 standard error equals the square root of (G minus one) over G times the sum, over g from one to G, of the squared difference between the estimate omitting clinic g and the full estimate."><mrow><msub><mi mathvariant="normal">SE</mi><mi mathvariant="normal">CV3</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow><mi>G</mi></mfrac><munderover><mo>∑</mo><mrow><mi>g</mi><mo>=</mo><mn>1</mn></mrow><mi>G</mi></munderover><msup><mrow><mo>(</mo><msub><mover accent="true"><mi>β</mi><mo>^</mo></mover><mrow><mo>−</mo><mi>g</mi></mrow></msub><mo>−</mo><mover accent="true"><mi>β</mi><mo>^</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math></p>
-<p>G counts independent clinics. <math aria-label="beta hat"><mover accent="true"><mi>β</mi><mo>^</mo></mover></math> is the full estimate and <math aria-label="beta hat with clinic g omitted"><msub><mover accent="true"><mi>β</mi><mo>^</mo></mover><mrow><mo>−</mo><mi>g</mi></mrow></msub></math> omits clinic g. The linear example below uses a t reference distribution with G − 1 degrees of freedom. If a deletion leaves an arm empty or a coefficient unidentified, document the failure and review the design. Do not drop that refit from the sum.</p></details>
+<p><math><mi>G</mi></math> counts independent clinics. <math aria-label="beta hat"><mover accent="true"><mi>β</mi><mo>^</mo></mover></math> is the full estimate and <math aria-label="beta hat with clinic g omitted"><msub><mover accent="true"><mi>β</mi><mo>^</mo></mover><mrow><mo>−</mo><mi>g</mi></mrow></msub></math> omits clinic <math><mi>g</mi></math>. The linear example below uses a <math><mi>t</mi></math> reference distribution with <math><mi>G</mi><mo>−</mo><mn>1</mn></math> degrees of freedom. If a deletion leaves an arm empty or a coefficient unidentified, document the failure and review the design. Do not drop that refit from the sum.</p></details>
 <details><summary>When is it worth refining?</summary>
 <p>The paper gives several reasons. The first interval may cover both meaningful benefit and harm. Missing outcomes may require assumptions to address the trial question. A fragile design may warrant a sensitivity analysis. A credible model may offer more precision, prior information may guide the analysis, or the protocol may require a particular method.</p>
-<p>Decide in advance which circumstances justify which analysis. A p-value above 0.05 is no reason on its own to try a different model.</p></details>
+<p>Decide in advance which circumstances justify which analysis. A <i>p</i>-value above 0.05 is no reason on its own to try a different model.</p></details>
 </section>
 <section id="example">
 <div class="k">Worked example &nbsp; / &nbsp; Healthy Options</div>

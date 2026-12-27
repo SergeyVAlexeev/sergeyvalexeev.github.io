@@ -156,7 +156,7 @@ function plot(animate=false){
 function update(animate=false){
  const d=results[group],fig=3+Object.keys(results).indexOf(String(group))
  slider.value=point
- Q('#gammaValue').textContent='γ = '+point
+ Q('#gammaNumber').textContent=point
  slider.setAttribute('aria-valuetext',point===0?'0, equal sizes':point===6?'6, most uneven':point+' of 6')
  wrap.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.g)===group))
  keys.forEach(m=>{
@@ -169,10 +169,10 @@ function update(animate=false){
  })
  const a=d[method][point],b=d.cv3[point]
  const stat=(k,v,c)=>'<span style="color:'+c+'"><small>'+k+'</small><b>'+v+'</b></span>'
- Q('#meaning').innerHTML='<div>False positives per 1,000 trials<small>'+group+' clinics · '+(point===0?'equal sizes':point===6?'most uneven sizes':'imbalance γ = '+point)+' · rounded</small></div>'+stat(name(method),cases(a),colour(method))+stat('CV3',cases(b),colour('cv3'))+stat('Target',50,'var(--ink)')
+ Q('#meaning').innerHTML='<div>False positives per 1,000 trials<small>'+group+' clinics · '+(point===0?'equal sizes':point===6?'most uneven sizes':'imbalance <math><mi>γ</mi><mo>=</mo><mn>'+point+'</mn></math>')+' · rounded</small></div>'+stat(name(method),cases(a),colour(method))+stat('CV3',cases(b),colour('cv3'))+stat('Target',50,'var(--ink)')
  Q('#explain').textContent=labels[method]+' ('+name(method)+') compared with the cluster jackknife (CV3). '+(Math.abs(a-.05)<Math.abs(b-.05)?name(method):'CV3')+' is closer to 5% at this setting.'
  Q('#count').textContent=group
- Q('#rates').innerHTML='<caption>False-positive rates by imbalance</caption><thead><tr><th scope="col">γ</th>'+keys.map(m=>'<th scope="col">'+name(m)+'</th>').join('')+'</tr></thead><tbody>'+d.cv1.map((v,i)=>'<tr class="'+(i===point?'tint':'')+'"><th scope="row">'+i+'</th>'+keys.map(m=>'<td>'+pct(d[m][i])+'</td>').join('')+'</tr>').join('')+'</tbody>'
+ Q('#rates').innerHTML='<caption>False-positive rates by imbalance</caption><thead><tr><th scope="col"><math aria-label="gamma"><mi>γ</mi></math></th>'+keys.map(m=>'<th scope="col">'+name(m)+'</th>').join('')+'</tr></thead><tbody>'+d.cv1.map((v,i)=>'<tr class="'+(i===point?'tint':'')+'"><th scope="row">'+i+'</th>'+keys.map(m=>'<td>'+pct(d[m][i])+'</td>').join('')+'</tr>').join('')+'</tbody>'
  Q('#figlink').href='figure-'+fig+'.png'
  Q('#figlink').textContent='Original Figure '+fig+' ↓'
  Q('#dataLink').download='CARE-figure-'+fig+'.csv'
@@ -203,8 +203,8 @@ Q('#vector').onclick=()=>{
  stop();plot()
  const {w,h}=bounds(),css=getComputedStyle(wrap),a=Q('#vector')
  const body=svg.innerHTML.replace(/var\((--[\w-]+)\)/g,(_,v)=>css.getPropertyValue(v).trim())
- const label=group+' clinics · '+name(method)+' '+pct(values[method][point])+' vs CV3 '+pct(values.cv3[point])+' · γ = '+point
- const vector='<svg xmlns="http://www.w3.org/2000/svg" width="840" height="'+(h+110)+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="var(--canvas)"/><g fill="var(--ink)"><text x="20" y="23" font-size="16">False-positive rate · '+label+'</text><text x="20" y="'+(h+60)+'" font-size="14">Clinic size imbalance (γ) increases from left to right. Target = 5%.</text><text x="20" y="'+(h+88)+'" font-size="13">Alexeev &amp; Morton (2026) · doi.org/10.1002/sim.70610</text></g><g transform="translate(20,32)">'+body+'</g>'+keys.map((m,i)=>'<text x="690" y="'+(80+i*30)+'" font-size="14" fill="'+colour(m)+'">'+name(m)+' '+pct(values[m][point])+'</text>').join('')+'</svg>'
+ const label=group+' clinics · '+name(method)+' '+pct(values[method][point])+' vs CV3 '+pct(values.cv3[point])+' · <tspan font-style="italic">γ</tspan> = '+point
+ const vector='<svg xmlns="http://www.w3.org/2000/svg" width="840" height="'+(h+110)+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="var(--canvas)"/><g fill="var(--ink)"><text x="20" y="23" font-size="16">False-positive rate · '+label+'</text><text x="20" y="'+(h+60)+'" font-size="14">Clinic size imbalance (<tspan font-style="italic">γ</tspan>) increases from left to right. Target = 5%.</text><text x="20" y="'+(h+88)+'" font-size="13">Alexeev &amp; Morton (2026) · doi.org/10.1002/sim.70610</text></g><g transform="translate(20,32)">'+body+'</g>'+keys.map((m,i)=>'<text x="690" y="'+(80+i*30)+'" font-size="14" fill="'+colour(m)+'">'+name(m)+' '+pct(values[m][point])+'</text>').join('')+'</svg>'
  a.download='CARE-'+group+'-clinics-gamma-'+point+'.svg'
  a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector.replace(/var\((--[\w-]+)\)/g,(_,v)=>css.getPropertyValue(v).trim()))
 }

@@ -247,8 +247,7 @@ pre{white-space:pre-wrap;word-break:break-word}
 }
 @media(max-width:460px){
  #methods strong{flex-basis:100%;text-align:center}
- .simaxis span:nth-child(2){font-size:0}
- .simaxis span:nth-child(2):after{content:"Imbalance (γ)";font-size:11px}
+ .simaxis .axis-prefix{display:none}
 }
 @media print{
  .simtop,.transport,.simlinks,.plot details{display:none}
