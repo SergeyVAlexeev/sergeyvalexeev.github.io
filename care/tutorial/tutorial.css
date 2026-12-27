@@ -284,3 +284,4 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif;f
 .commandLine button{font-size:13px;padding:5px 12px}
 #code .snippet{margin:6px 0 15px;padding:13px 15px;border-left:2px solid var(--g);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:540px){.sapLine{grid-template-columns:1fr;gap:3px;padding:10px;font-size:15px}}
+#example > details + details{margin-top:0}

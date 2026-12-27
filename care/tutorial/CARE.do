@@ -25,18 +25,17 @@ bysort clinic: generate n=_N
 generate double logyears=ln(years)
 tempfile original
 save `original'
-foreach m in mean adjusted rd rr rate {
-    if "`choice'"!="all" & "`choice'"!="`m'" & !("`choice'"=="mean" & "`m'"=="adjusted") continue
+foreach m in mean rd rr rate {
+    if "`choice'"!="all" & "`choice'"!="`m'" continue
     use `original', clear
     local y outcome
     if inlist("`m'","rd","rr") local y event
     if "`m'"=="rate" local y events
-    local cov ""
-    if "`m'"=="adjusted" local cov baseline
+    local cov baseline
     local ratio=inlist("`m'","rr","rate")
     local off ""
     if "`m'"=="rate" local off "offset(logyears)"
-    local rank=2+("`m'"=="adjusted")
+    local rank=3
     * Clarify: linear screen. For counts this uses raw counts, no offset.
     quietly regress arm `cov'
     predict double z, residuals
@@ -64,8 +63,8 @@ foreach m in mean adjusted rd rr rate {
                 quietly count if clinic!=`k' & arm==`a' & `y'>0
                 assert r(N)>0
             }
-            quietly glm `y' arm if clinic!=`k', family(poisson) link(log) `off' iterate(100) tolerance(1e-12)
-            assert e(converged)==1 & e(rank)==2
+            quietly glm `y' arm baseline if clinic!=`k', family(poisson) link(log) `off' iterate(100) tolerance(1e-12)
+            assert e(converged)==1 & e(rank)==3
             if "`m'"=="rr" & `k'==0 {
                 predict double risk, mu
                 assert risk<=1+1e-9
@@ -113,11 +112,28 @@ foreach m in mean adjusted rd rr rate {
     set obs 1
     generate str8 model="`m'"
     generate double estimate=cond(`ratio',exp(bfull),bfull)
-    generate double cv3=se3
+    generate double se=se3
     generate double lower=cond(`ratio',exp(bfull-hw),bfull-hw)
     generate double upper=cond(`ratio',exp(bfull+hw),bfull+hw)
     list, noobs clean
     export delimited using "Stata-`m'-result.csv", replace
 }
-* Evaluate mean and adjusted side by side. Ratio SEs are log scale.
+if inlist("`choice'","all","mean") {
+    use `original', clear
+    sort clinic
+    xtgee outcome arm baseline, i(clinic) family(gaussian) link(identity) corr(exchangeable) vce(robust) tolerance(1e-10)
+    scalar hw = invttail(e(N_g)-1,.025)*_se[arm]
+    display _b[arm]-hw " to " _b[arm]+hw
+    assert e(N_g)==`G' & e(N)==120
+    scalar estimateG=_b[arm]
+    scalar seG=_se[arm]
+    clear
+    set obs 1
+    generate str8 model="gee"
+    generate double estimate=estimateG
+    generate double se=seG
+    generate double lower=estimateG-hw
+    generate double upper=estimateG+hw
+    export delimited using "Stata-gee-result.csv", replace
+}
 display "CARE complete"

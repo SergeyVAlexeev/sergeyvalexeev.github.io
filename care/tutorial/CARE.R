@@ -1,10 +1,12 @@
-# CARE practice | base R | run in a fresh extracted folder
+# CARE practice | R with geepack and lmtest | run in a fresh extracted folder
 # Rscript --vanilla CARE.R [mean|rd|rr|rate|all]
 # Writes R-*.csv, replacing earlier practice outputs of the same name.
 choice <- if(length(commandArgs(TRUE))) commandArgs(TRUE)[1] else "all"
 models <- c("mean","rd","rr","rate")
 stopifnot(choice %in% c(models,"all"))
 d <- read.csv("practice.csv")
+d <- d[order(d$clinic), ]
+G <- length(unique(d$clinic))
 stopifnot(nrow(d)==120, !anyDuplicated(d$id), all(is.finite(as.matrix(d))),
           all(d$arm %in% 0:1), all(d$event %in% 0:1),
           all(d$events>=0 & d$events==floor(d$events)), all(d$years>0))
@@ -18,10 +20,10 @@ describe <- function(x) {
   q <- quantile(x,c(0,.25,.5,.75,1),type=2,names=FALSE)
   c(q[1:3],mean(x),q[4:5],if(abs(mean(x))>1e-10) sd(x)/abs(mean(x)) else NA_real_)
 }
-analyse <- function(model,adjust=FALSE) {
+analyse <- function(model) {
   ratio <- model %in% c("rr","rate")
   y <- switch(model,mean="outcome",rd="event",rr="event",rate="events")
-  form <- reformulate(c("arm",if(adjust) "baseline"),response=y)
+  form <- reformulate(c("arm","baseline"),response=y)
   # Clarify: linear diagnostic regression, including for binary risks.
   # For counts the linear screen uses raw counts, without exposure adjustment.
   linear <- function(x) {
@@ -43,7 +45,7 @@ analyse <- function(model,adjust=FALSE) {
   if(model=="rr" && any(fitted(full)>1)) warning("Review fitted risks above one")
   b <- armcoef(full)
   screen <- linear(d)
-  z <- if(adjust) residuals(lm(arm~baseline,d)) else d$arm-mean(d$arm)
+  z <- residuals(lm(arm~baseline,d))
   stopifnot(sum(z^2)>0)
   total <- function(v) as.numeric(tapply(v,d$clinic,sum))
   # Leave out all people from one clinic, using the same model each time.
@@ -62,19 +64,27 @@ analyse <- function(model,adjust=FALSE) {
   se <- sqrt((G-1)/G*sum((drop[,2]-b)^2))
   stopifnot(is.finite(se),se>0)
   h <- qt(.975,G-1)*se
-  tag <- if(adjust) "adjusted" else model
+  tag <- model
   print(tab,digits=6,row.names=FALSE)
   print(dist,digits=6,row.names=FALSE)
   save <- function(x,suffix) write.csv(x,paste0("R-",tag,"-",suffix,".csv"),row.names=FALSE,na="")
   save(tab,"clinics")
   save(dist,"summary")
-  result <- data.frame(model=tag,estimate=back(b),cv3=se,lower=back(b-h),upper=back(b+h))
+  result <- data.frame(model=tag,estimate=back(b),se=se,lower=back(b-h),upper=back(b+h))
   save(result,"result")
   result
 }
-# Refine only the continuous example, using the prespecified baseline score.
-# Evaluate the two intervals together. Ratio SEs are on the log scale.
-results <- do.call(rbind,lapply(if(choice=="all") models else choice,function(m) {
-  if(m=="mean") rbind(analyse(m),analyse(m,TRUE)) else analyse(m)
-}))
+results <- do.call(rbind,lapply(if(choice=="all") models else choice,analyse))
+# Continuous Refine. Keep the same rows and predictors. Match Stata CV1.
+if(choice %in% c("mean","all")) {
+  g <- geepack::geeglm(outcome ~ arm + baseline, data=d, id=clinic,
+    corstr="exchangeable", control=geepack::geese.control(epsilon=1e-10))
+  stopifnot(g$geese$error == 0)
+  Vg <- vcov(g) * G/(G-1)
+  ci <- lmtest::coefci(g, vcov.=Vg, df=G-1)["arm", ]
+  c(coef(g)["arm"], ci)
+  refine <- data.frame(model="gee",estimate=unname(coef(g)["arm"]),se=sqrt(Vg["arm","arm"]),lower=ci[1],upper=ci[2])
+  write.csv(refine,"R-gee-result.csv",row.names=FALSE)
+  results <- rbind(results,refine)
+}
 print(results,digits=8,row.names=FALSE)
