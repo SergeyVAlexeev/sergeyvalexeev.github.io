@@ -187,3 +187,71 @@ pre{white-space:pre-wrap;word-break:break-word}
  #panel{background:white}
 }
 @media print{:root{color-scheme:light}}
+
+/* Interactive versions of Figures 3–6 */
+.plot{--cv3:#bf403e;--cv1:#285bc3;--md:#06764f;--fg:#ae5707;--kc:#8b4ab4;--mbn:#75602b;--canvas:white;--guide:#53655e;--grid:#dce4df;--soft:#f0f6f3;--left:42px;--right:14px;scroll-margin-top:58px}
+.simtop,.simhead,.simlinks,.transport,.simaxis{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.simtop{border-bottom:1px solid var(--r);padding-bottom:15px;flex-wrap:wrap;margin-bottom:19px}
+.simtop .options{margin:0}
+.simtop label{font-size:14px;color:var(--dim);cursor:pointer}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px}
+.simhead{font-size:14px;font-weight:600;line-height:1.4}
+.simhead span{display:flex;align-items:center;gap:5px;font-weight:400;color:var(--dim);font-size:13px}
+.simhead span:before{content:"";width:24px;border-top:2px dashed var(--guide)}
+#simPlot{width:100%;height:279px;touch-action:pan-y;cursor:crosshair;overflow:visible}
+.simaxis{font-size:12px;color:var(--dim);margin-left:var(--left);line-height:1.3}
+.simkey{border-left:1px solid var(--r);padding-left:17px}
+#methods{margin-top:12px;display:grid;gap:4px}
+#methods button,.pinned{width:100%;display:flex;gap:7px;align-items:center;padding:10px 6px;border:1px solid transparent;border-radius:4px;color:var(--ink);font:600 14px/1.4 var(--s);font-variant-numeric:tabular-nums}
+#methods button[aria-pressed=true]{border-color:var(--method);background:var(--soft);color:var(--ink)}
+#methods .pinned{border-bottom:1px solid var(--r);border-radius:0;padding-bottom:12px;margin-bottom:3px}
+#methods svg{width:23px;height:12px;flex:none}
+#methods strong{margin-left:auto;font-weight:500}
+.transport{margin-top:18px;gap:14px}
+.transport button{min-width:89px;min-height:41px;padding:8px}
+.transport input{flex:1;min-width:0;width:100%;height:32px;cursor:pointer}
+.transport output{font-variant-numeric:tabular-nums;min-width:47px;font-size:15px;text-align:right}
+#meaning{display:grid;grid-template-columns:2.3fr repeat(3,1fr);align-items:center;gap:12px;font-weight:600;line-height:1.35;padding:16px;background:var(--soft);margin:16px 0 12px;font-variant-numeric:tabular-nums}
+#meaning small{display:block;font:500 13px/1.5 var(--s);color:var(--dim)}
+#meaning div small{margin-top:5px}
+#meaning span{border-left:1px solid var(--r);text-align:center}
+#meaning b{font:normal 32px/1.15 var(--f)}
+.plot details{font-size:14px}
+.plot .simlinks{flex-wrap:wrap;justify-content:start;gap:6px 20px;font-size:14px}
+.plot .simlinks a{cursor:pointer}
+.plot figcaption{margin-top:12px}
+#rates{font-size:14px}
+#rates td,#rates th{padding:6px 5px}
+#fallback img{max-width:450px;margin:auto}
+@media screen and (prefers-color-scheme:dark){
+ .plot{--cv3:#ff9587;--cv1:#8bb5ff;--md:#72d6a3;--fg:#ffc178;--kc:#c6a0ef;--mbn:#d1be83;--canvas:#1b2523;--guide:#bbccc5;--grid:#384842;--soft:#24332f}
+}
+@media(max-width:730px){
+ .simgrid{display:block}
+ .simkey{margin-top:15px;padding:0;border:0}
+ #methods{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+ #methods button,#methods .pinned{font-size:13px;gap:3px;padding:5px;flex-wrap:wrap;justify-content:center;min-height:44px;border:1px solid var(--r);margin:0;border-radius:4px}
+ #methods strong{margin:0}
+ #methods svg{width:17px}
+ #simPlot{height:228px}
+ .simaxis{font-size:11px;margin-left:0}
+ .transport{gap:8px;margin-top:10px}
+ .transport button{min-width:76px}
+ #meaning{font-size:16px;padding:12px;grid-template-columns:repeat(3,1fr);gap:8px}
+ #meaning div{grid-column:1/-1;text-align:center}
+ #meaning div small{margin-top:2px}
+ #meaning span:nth-child(2){border:none}
+ #meaning b{font-size:26px}
+ .simtop{margin-bottom:12px;padding-bottom:9px}
+ .simtop label{font-size:13px}
+}
+@media(max-width:460px){
+ #methods strong{flex-basis:100%;text-align:center}
+ .simaxis span:nth-child(2){font-size:0}
+ .simaxis span:nth-child(2):after{content:"Imbalance (γ)";font-size:11px}
+}
+@media print{
+ .simtop,.transport,.simlinks,.plot details{display:none}
+ #methods button{display:flex}
+ .plot{break-inside:avoid}
+}

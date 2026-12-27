@@ -89,22 +89,131 @@ Q('#imbalance').oninput=drawSizes
 Q('#balanced').onclick=()=>{Q('#imbalance').value=0;drawSizes()}
 Q('#uneven').onclick=()=>{Q('#imbalance').value=100;drawSizes()}
 drawSizes()
-const readings={
- '8':[3,Q('#reading').textContent,Q('#interpret').textContent],
- '14':[4,'A low rejection rate can mislead','MD stays well below 5% for most of the range. CV3 comes closest on average. At the largest imbalance, CV1 approaches 25%.'],
- '24':[5,'Two methods almost tie','CV3 and MD are very close on average. Their mean absolute distances from the target differ by just 0.01 percentage points. CV1 still rises sharply with imbalance.'],
- '40':[6,'More clinics help, but imbalance still matters','With 40 clinics, the CV1 line starts close to 5% and climbs above 12%. MD and CV3 remain the two closest methods on average, with MD just ahead.']
+// Figures 3–6. Saved rejection proportions, indexed by number of clinics and gamma.
+;(()=>{
+const results={"8":{"cv1":[0.091569997,0.10214,0.13376001,0.17677,0.23679,0.29352999,0.34264001],"cv3":[0.041110002,0.044009998,0.051350001,0.05762,0.063919999,0.066509999,0.065470003],"fg":[0.054060001,0.058850002,0.072920002,0.087949999,0.11007,0.13559,0.16197],"kc":[0.058120001,0.064680003,0.08168,0.10002,0.11257,0.10289,0.081909999],"mbn":[0,0,0,0,0,0.0000099999997,0.0000099999997],"md":[0.028790001,0.030379999,0.03633,0.043370001,0.049509998,0.05229,0.051860001]},"14":{"cv1":[0.070490003,0.078749999,0.10092,0.13003001,0.16921,0.21199,0.24866],"cv3":[0.042350002,0.044580001,0.050319999,0.055240002,0.063639998,0.068719998,0.072389998],"fg":[0.018069999,0.020470001,0.02651,0.03421,0.045389999,0.056609999,0.067259997],"kc":[0.018820001,0.021740001,0.029340001,0.037969999,0.052719999,0.066940002,0.079499997],"mbn":[0.01327,0.01602,0.02396,0.035730001,0.056170002,0.079389997,0.10335],"md":[0.01079,0.01183,0.01478,0.018540001,0.02348,0.02809,0.03087]},"24":{"cv1":[0.062509999,0.067359999,0.080940001,0.098980002,0.12338,0.1494,0.17584001],"cv3":[0.04549,0.04659,0.050220001,0.054639999,0.05985,0.06425,0.068530001],"fg":[0.046069998,0.048020002,0.054559998,0.063479997,0.074029997,0.084629998,0.094729997],"kc":[0.046769999,0.049400002,0.056779999,0.066979997,0.079690002,0.093120001,0.10625],"mbn":[0.03413,0.036910001,0.047279999,0.06168,0.080420002,0.10216,0.12375],"md":[0.035629999,0.03607,0.039700001,0.04366,0.048700001,0.053130001,0.05686]},"40":{"cv1":[0.05717,0.060600001,0.069339998,0.081699997,0.095789999,0.11027,0.12612],"cv3":[0.04752,0.048239999,0.04975,0.05339,0.056150001,0.05985,0.061919998],"fg":[0.050140001,0.051720001,0.056170002,0.062959999,0.069619998,0.076760001,0.082979999],"kc":[0.050590001,0.052280001,0.057500001,0.064730003,0.072760001,0.081299998,0.08862],"mbn":[0.040619999,0.043400001,0.05085,0.062169999,0.074450001,0.088399999,0.1016],"md":[0.042769998,0.043510001,0.045049999,0.048379999,0.051290002,0.05483,0.057160001]}}
+const keys=['cv3','cv1','md','fg','kc','mbn']
+const labels={cv3:'Cluster jackknife',cv1:'Conventional cluster-robust',md:'Mancl–DeRouen',fg:'Fay–Graubard',kc:'Kauermann–Carroll',mbn:'Morel and colleagues'}
+const dash={cv3:'none',cv1:'8 4',md:'2 4',fg:'12 4',kc:'8 4 2 4',mbn:'4 3'}
+const svg=Q('#simPlot'),slider=Q('#gamma'),wrap=Q('#simulations'),play=Q('#simPlay')
+const colour=m=>'var(--'+m+')',name=m=>m.toUpperCase()
+const pct=v=>(v*100).toFixed(3)+'%'
+const cases=v=>v>0&&v<.0005?'&lt;1':String(Math.round(1000*v))
+let group=8,method='cv1',point=6,timer,frame,values=results[8],limit=35
+const key=Q('#methods')
+key.innerHTML=keys.map(m=>{
+ const tag=m==='cv3'?'div':'button'
+ const props=m==='cv3'?'class="pinned"':'type="button" data-method="'+m+'"'
+ return '<'+tag+' '+props+' style="--method:'+colour(m)+'" title="'+labels[m]+'"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6H24" stroke="var(--method)" stroke-width="3" stroke-dasharray="'+dash[m]+'"/></svg>'+name(m)+'<strong id="value-'+m+'"></strong></'+tag+'>'
+}).join('')
+function bounds(){
+ const w=Math.round(svg.getBoundingClientRect().width),h=Math.round(svg.getBoundingClientRect().height)
+ return {w,h,left:w<400?35:42,right:w-14,top:16,bottom:h-30}
 }
-document.querySelectorAll('[data-g]').forEach(button=>button.onclick=()=>{
-  const g=button.dataset.g,[n,title,desc]=readings[g]
-  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b===button))
-  Q('#panel').src=Q('#figlink').href=Q('#zoom').href='figure-'+n+'.png'
-  Q('#panel').alt=g+' clinics. '+desc
-  Q('#ftitle').textContent='Figure '+n+' · '+g+' clinics'
-  Q('#reading').textContent=title
-  Q('#interpret').textContent=desc
-  Q('#figlink').textContent='Download Figure '+n+' ↓'
-})
+function paint(){
+ const {w,h,left,right,top,bottom}=bounds()
+ if(w<=0)return
+ const X=k=>left+(right-left)*k/6,Y=v=>bottom-(bottom-top)*v/limit
+ const text=(x,y,str,c='var(--dim)',a='middle',size=12)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" font-size="'+size+'" fill="'+c+'">'+str+'</text>'
+ const line=(a,b,c,d,stroke,width=1,pattern='none')=>'<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-dasharray="'+pattern+'"/>'
+ svg.setAttribute('viewBox','0 0 '+w+' '+h)
+ let out='<title id="simTitle">False-positive rates in '+group+' clinics</title><desc id="simDesc">At imbalance '+point+', '+keys.map(m=>name(m)+' '+pct(results[group][m][point])).join(', ')+'. The target is 5%.</desc>'
+ out+='<rect width="'+w+'" height="'+h+'" fill="var(--canvas)"/>'
+ for(let y=0;y<=limit+.00001;y+=5){
+  out+=line(left,Y(y),right,Y(y),y===5?'var(--guide)':'var(--grid)',y===5?1.7:1,y===5?'5 4':'none')
+  out+=text(left-7,Y(y)+4,y+'%',y===5?'var(--ink)':'var(--dim)','end')
+ }
+ for(let i=0;i<7;i++){
+  if(i===point)out+='<circle cx="'+X(i)+'" cy="'+(bottom+17)+'" r="11" fill="var(--ink)"/>'
+  out+=text(X(i),bottom+21,i,i===point?'var(--canvas)':'var(--dim)')
+ }
+ out+=line(X(point),top,X(point),bottom,'var(--guide)',1,'2 3')
+ for(const m of [...keys.filter(k=>k!==method&&k!=='cv3'),method,'cv3']){
+  const focus=m===method||m==='cv3',c=colour(m)
+  out+='<g opacity="'+(focus?1:.52)+'"><polyline fill="none" stroke="'+c+'" stroke-width="'+(focus?3:1.65)+'" stroke-dasharray="'+dash[m]+'" stroke-linejoin="round" points="'+values[m].map((v,i)=>X(i)+','+Y(v*100)).join(' ')+'"/>'
+  if(focus)values[m].forEach((v,i)=>{
+   out+='<circle cx="'+X(i)+'" cy="'+Y(v*100)+'" r="'+(i===point?5.6:2.5)+'" fill="'+c+'" stroke="var(--canvas)" stroke-width="'+(i===point?2:1)+'"/>'
+  })
+  out+='</g>'
+ }
+ if(timer)out+='<rect x="'+(X(point)+7)+'" y="0" width="'+Math.max(0,w-X(point)-7)+'" height="'+(bottom+4)+'" fill="var(--canvas)" opacity=".70"/>'
+ svg.innerHTML=out
+}
+function plot(animate=false){
+ cancelAnimationFrame(frame)
+ const dest=results[group],source=values,from=limit,to=Q('#simFit').checked?({8:35,14:25,24:20,40:15})[group]:35
+ const start=performance.now()
+ function tick(now){
+  const t=1-Math.pow(1-Math.min(1,(now-start)/340),3)
+  limit=from+(to-from)*t
+  values=Object.fromEntries(keys.map(m=>[m,source[m].map((v,i)=>v+(dest[m][i]-v)*t)]))
+  if(t<1){paint();frame=requestAnimationFrame(tick)}else finish()
+ }
+ function finish(){limit=to;values=dest;paint()}
+ if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(tick)
+ else finish()
+}
+function update(animate=false){
+ const d=results[group],fig=3+Object.keys(results).indexOf(String(group))
+ slider.value=point
+ Q('#gammaValue').textContent='γ = '+point
+ slider.setAttribute('aria-valuetext',point===0?'0, equal sizes':point===6?'6, most uneven':point+' of 6')
+ wrap.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.g)===group))
+ keys.forEach(m=>{
+  let cell=Q('#value-'+m)
+  cell.textContent=pct(d[m][point])
+  if(m!=='cv3'){
+   cell.parentElement.setAttribute('aria-pressed',m===method)
+   cell.parentElement.setAttribute('aria-label',name(m)+', '+labels[m]+', '+cell.textContent)
+  }
+ })
+ const a=d[method][point],b=d.cv3[point]
+ const stat=(k,v,c)=>'<span style="color:'+c+'"><small>'+k+'</small><b>'+v+'</b></span>'
+ Q('#meaning').innerHTML='<div>False positives per 1,000 trials<small>'+group+' clinics · '+(point===0?'equal sizes':point===6?'most uneven sizes':'imbalance γ = '+point)+' · rounded</small></div>'+stat(name(method),cases(a),colour(method))+stat('CV3',cases(b),colour('cv3'))+stat('Target',50,'var(--ink)')
+ Q('#explain').textContent=labels[method]+' ('+name(method)+') compared with the cluster jackknife (CV3). '+(Math.abs(a-.05)<Math.abs(b-.05)?name(method):'CV3')+' is closer to 5% at this setting.'
+ Q('#count').textContent=group
+ Q('#rates').innerHTML='<caption>False-positive rates by imbalance</caption><thead><tr><th scope="col">γ</th>'+keys.map(m=>'<th scope="col">'+name(m)+'</th>').join('')+'</tr></thead><tbody>'+d.cv1.map((v,i)=>'<tr class="'+(i===point?'tint':'')+'"><th scope="row">'+i+'</th>'+keys.map(m=>'<td>'+pct(d[m][i])+'</td>').join('')+'</tr>').join('')+'</tbody>'
+ Q('#figlink').href='figure-'+fig+'.png'
+ Q('#figlink').textContent='Original Figure '+fig+' ↓'
+ Q('#dataLink').download='CARE-figure-'+fig+'.csv'
+ Q('#dataLink').href='data:text/csv;charset=utf-8,'+encodeURIComponent('clinics,gamma,method,rejection_proportion,replications\r\n'+keys.flatMap(m=>d[m].map((v,i)=>[group,i,name(m),v,100000].join(','))).join('\r\n'))
+ plot(animate)
+}
+function stop(){const running=!!timer;clearInterval(timer);timer=null;if(running)paint();play.textContent='▶ Play'}
+play.onclick=()=>{
+ if(timer){stop();return}
+ if(point===6){point=0;update()}
+ play.textContent='Ⅱ Pause'
+ timer=setInterval(()=>{point++;update();if(point===6)stop()},1250);paint()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+slider.oninput=()=>{stop();point=Number(slider.value);update()}
+wrap.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{stop();group=Number(b.dataset.g);update(true)})
+key.querySelectorAll('button').forEach(b=>b.onclick=()=>{stop();method=b.dataset.method;update()})
+Q('#simFit').onchange=()=>plot(true)
+function selectPoint(event){
+ const {left,right}=bounds()
+ const i=Math.max(0,Math.min(6,Math.round((event.clientX-svg.getBoundingClientRect().left-left)*6/(right-left))))
+ if(i!==point){point=i;update()}
+}
+svg.onpointerdown=e=>{stop();selectPoint(e)}
+svg.onpointermove=e=>{if(!timer&&(e.pointerType==='mouse'||e.buttons))selectPoint(e)}
+Q('#vector').href='#'
+Q('#vector').onclick=()=>{
+ stop();plot()
+ const {w,h}=bounds(),css=getComputedStyle(wrap),a=Q('#vector')
+ const body=svg.innerHTML.replace(/var\((--[\w-]+)\)/g,(_,v)=>css.getPropertyValue(v).trim())
+ const label=group+' clinics · '+name(method)+' '+pct(values[method][point])+' vs CV3 '+pct(values.cv3[point])+' · γ = '+point
+ const vector='<svg xmlns="http://www.w3.org/2000/svg" width="840" height="'+(h+110)+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="var(--canvas)"/><g fill="var(--ink)"><text x="20" y="23" font-size="16">False-positive rate · '+label+'</text><text x="20" y="'+(h+60)+'" font-size="14">Clinic size imbalance (γ) increases from left to right. Target = 5%.</text><text x="20" y="'+(h+88)+'" font-size="13">Alexeev &amp; Morton (2026) · doi.org/10.1002/sim.70610</text></g><g transform="translate(20,32)">'+body+'</g>'+keys.map((m,i)=>'<text x="690" y="'+(80+i*30)+'" font-size="14" fill="'+colour(m)+'">'+name(m)+' '+pct(values[m][point])+'</text>').join('')+'</svg>'
+ a.download='CARE-'+group+'-clinics-gamma-'+point+'.svg'
+ a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector.replace(/var\((--[\w-]+)\)/g,(_,v)=>css.getPropertyValue(v).trim()))
+}
+Q('#simLive').hidden=false
+update()
+Q('#fallback').hidden=true
+new ResizeObserver(paint).observe(svg)
+})()
+
 const route=Q('#routeText').textContent
 function toggleRefine(){
   Q('#flow .optional').hidden=!Q('#refinement').checked

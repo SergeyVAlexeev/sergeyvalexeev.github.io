@@ -11,8 +11,8 @@
 <meta property="og:url" content="https://www.alexeev.pw/care/tutorial/">
 <meta property="og:description" content="What changes when a few clinics recruit most of the patients? Explore the published simulations, work through a real trial and write CARE into your analysis plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="tutorial.css?v=15">
-<script src="tutorial.js" defer></script></head>
+<link rel="stylesheet" href="tutorial.css?v=16">
+<script src="tutorial.js?v=16" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to tutorial</a>
 <nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="../" id="film">Watch film <span>3:29</span></a></div></nav>
 <div class="layout">
@@ -53,18 +53,29 @@
 <div class="k">Evidence &nbsp; / &nbsp; Figures 3–6</div>
 <h2>How often would we find an effect when there is none?</h2>
 <p>The paper simulated trials in which the true treatment effect was zero. A well-calibrated test at the 5% level should declare a difference about <strong>once in 20 trials</strong>. Too often, and we claim effects that are absent. Too rarely, and the test is conservative.</p>
-<p>The researchers kept the treatment model the same and changed how they estimated its uncertainty. Read each plot from left to right as clinics become more uneven. Compare the conventional cluster-robust method (CV1, dashed blue) with the cluster jackknife (CV3, solid red). The jackknife asks how much the estimate changes when you omit one clinic at a time.</p>
-<figure class="plot">
-<div class="options" role="group" aria-label="Number of clusters"><span class="k">Clinics</span><button data-g="8" aria-pressed="true">8</button><button data-g="14" aria-pressed="false">14</button><button data-g="24" aria-pressed="false">24</button><button data-g="40" aria-pressed="false">40</button></div>
-<div class="compare">
-<a id="zoom" href="figure-3.png" aria-label="Open full resolution plot"><img width="1000" height="1000" id="panel" alt="With 8 clinics, the CV1 false-positive rate rises above 30% while CV3 stays close to 5%." src="figure-3.png"></a>
-<div aria-live="polite"><div class="k" id="ftitle">Figure 3 · 8 clinics</div>
-<h3 id="reading">More than 30% false positives</h3>
-<p id="interpret">At the greatest imbalance, CV1 declares a difference in over three of every ten trials. CV3 stays much closer to 5%. Mancl–DeRouen comes closest on average here.</p>
-<p class="small">Aim for the upper edge of the grey band at 0.05. The vertical scale changes between panels.</p>
-<a href="figure-3.png" id="figlink" download>Download Figure 3 ↓</a></div></div>
-<figcaption>Original plots from <a href="#source">Alexeev &amp; Morton (2026)</a>. Each point represents 100,000 simulated trials. The horizontal axis measures increasing imbalance (γ).</figcaption>
+<p>Keep the treatment model fixed and change how you estimate uncertainty. Compare the usual cluster-robust method (CV1) with the cluster jackknife (CV3), which leaves out one clinic at a time.</p>
+<figure class="plot" id="simulations" aria-label="False-positive rates in Figures 3 to 6">
+<div class="simtop"><div class="options" role="group" aria-label="Number of clinics"><span class="k">Clinics</span><button data-g="8" aria-pressed="true">8</button><button data-g="14" aria-pressed="false">14</button><button data-g="24" aria-pressed="false">24</button><button data-g="40" aria-pressed="false">40</button></div>
+<label><input type="checkbox" id="simFit"> Fit vertical scale</label></div>
+<div id="simLive" class="simLive" hidden>
+<div class="simgrid">
+<div class="graph">
+<div class="simhead">False-positive rate <span>5% target</span></div>
+<svg id="simPlot" role="img" aria-labelledby="simTitle simDesc"></svg>
+<div class="simaxis"><span>Equal sizes</span><span>Clinic size imbalance (γ)</span><span>More uneven</span></div>
+</div>
+<div class="simkey"><div class="simhead">Compare with CV3</div><div id="methods" role="group" aria-label="Select a comparison method"></div></div>
+</div>
+<div class="transport"><button id="simPlay" type="button">▶ Play</button><input id="gamma" aria-label="Clinic size imbalance, gamma" type="range" min="0" max="6" step="1" value="6"><output for="gamma" id="gammaValue">γ = 6</output></div>
+<div id="meaning" aria-live="polite" aria-atomic="true"></div>
+<p class="small" id="explain"></p>
+<details><summary>See all seven settings for <span id="count">8</span> clinics</summary><div class="wide"><table id="rates"></table></div></details>
+<div class="simlinks"><a id="figlink" download href="figure-3.png">Original Figure 3 ↓</a><a id="dataLink" download>Data for this figure ↓</a><a id="vector" download>Chart as SVG ↓</a></div>
+</div>
+<div id="fallback"><a href="figure-3.png"><img src="figure-3.png" alt="With eight clinics CV1 rises above 30% as clinic sizes become more uneven. CV3 remains near 5%."></a><p><a href="figure-4.png">14 clinics</a> · <a href="figure-5.png">24 clinics</a> · <a href="figure-6.png">40 clinics</a></p></div>
+<figcaption>Figures 3–6 from <a href="#source">Alexeev &amp; Morton (2026)</a>, redrawn from the saved results. Each point represents 100,000 simulated trials. Move across the plot or use the slider to inspect each setting.</figcaption>
 </figure>
+
 <h3>Which method stayed close to 5%?</h3>
 <p>Each cell gives the average absolute distance from 5% across the imbalance settings, in percentage points. <strong>Smaller is better.</strong> An error of one point could mean a 4% or a 6% false-positive rate.</p>
 <div class="wide"><table class="numbers">
@@ -82,7 +93,7 @@
 <p><strong>CV3 was the only one of these six methods to finish first or second at all four clinic counts.</strong> It came closest at 14 and 24 clinics. Mancl–DeRouen (MD) edged it out at 8 and 40. That consistency is why CARE starts with CV3 when you cannot predict the shape of the trial you will recruit.</p>
 <details><summary>What exactly did the simulations compare?</summary>
 <p>Each panel uses an identity-link generalised estimating equation (GEE) with working independence. Half the clinics received treatment. The average size was 30 patients, the intracluster correlation was 0.15, and the model included eight binary covariates. The total within each panel was fixed as imbalance increased from γ = 0 to 6.</p>
-<p>CV1 is a conventional cluster-robust variance estimator. MD, FG, KC and MBN denote corrections by Mancl and DeRouen, Fay and Graubard, Kauermann and Carroll, and Morel and colleagues. CV3 uses the cluster jackknife. The plots label it CV3*. The shaded area marks rates up to the nominal level (NL).</p>
+<p>CV1 is a conventional cluster-robust variance estimator. MD, FG, KC and MBN denote corrections by Mancl and DeRouen, Fay and Graubard, Kauermann and Carroll, and Morel and colleagues. CV3 uses the cluster jackknife. The original plots label it CV3*. Their shaded area marks rates up to the nominal level (NL).</p>
 <p>All fits in this comparison converged. The paper separately examines failed fits with exchangeable GEE and with targeted maximum likelihood estimation (Figures 2 and 7). A procedure failing to produce an estimate is a different problem from a test rejecting too often. The table above includes the six corrections compared at all four cluster counts.</p>
 <p>These simulations assess false positives under the settings studied. They cannot establish which method is most powerful or guarantee 5% in your particular design.</p></details>
 </section>
@@ -297,6 +308,6 @@ In the fictional example both intervals include zero. The baseline-adjusted inte
 
 <footer id="source"><div class="k">Sources and materials</div>
 <p>Alexeev S, Morton RL. <a href="https://doi.org/10.1002/sim.70610">Cluster Trials Inference With CARE</a>. <i>Statistics in Medicine</i>. 2026;45:e70610. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13288263/">Open full text</a> · <a href="https://doi.org/10.5281/zenodo.16668954">Replication archive</a></p>
-<p>Figure 1 adapted for the interactive SAP diagram. Figures 3–6 cropped from the published article. Table 14 abridged and expressed in percentage points. © 2026 The Authors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The trial walkthrough draws on Tables 10–11 and the <a href="../">companion film</a>.</p>
+<p>Figure 1 adapted for the interactive SAP diagram. Figures 3–6 redrawn from the published simulation results. The downloadable originals are cropped from the article. Table 14 abridged and expressed in percentage points. © 2026 The Authors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The trial walkthrough draws on Tables 10–11 and the <a href="../">companion film</a>.</p>
 <div class="row"><a href="/">← All research</a><a href="#top">Back to top ↑</a></div></footer>
 </main></div></body></html>
