@@ -1,37 +1,80 @@
-# CARE teaching example | base R | run from the extracted folder.
-# Synthetic continuous scores, independent clinics, one row per person.
-# No patient records. No missing outcomes. This is not the film dataset.
+# CARE practice | base R | run in a fresh extracted folder
+# Rscript --vanilla CARE.R [mean|rd|rr|rate|all]
+# Writes R-*.csv, replacing earlier practice outputs of the same name.
+choice <- if(length(commandArgs(TRUE))) commandArgs(TRUE)[1] else "all"
+models <- c("mean","rd","rr","rate")
+stopifnot(choice %in% c(models,"all"))
 d <- read.csv("practice.csv")
-stopifnot(nrow(d)==120, all(complete.cases(d)), all(d$arm %in% 0:1),
-          !anyDuplicated(d$id), all(is.finite(as.matrix(d))))
-g <- sort(unique(d$clinic))
-G <- length(g)
+stopifnot(nrow(d)==120, !anyDuplicated(d$id), all(is.finite(as.matrix(d))),
+          all(d$arm %in% 0:1), all(d$event %in% 0:1),
+          all(d$events>=0 & d$events==floor(d$events)), all(d$years>0))
+ids <- sort(unique(d$clinic))
+G <- length(ids)
 stopifnot(G==12, all(tapply(d$arm,d$clinic,function(x) length(unique(x)))==1),
-          min(table(d$arm[match(g,d$clinic)]))>=2)
-analyse <- function(adjust=FALSE) {
-  form <- if(adjust) outcome ~ arm + baseline else outcome ~ arm
-  fit <- function(x) {
-    m <- lm(form,data=x)
+          min(table(d$arm[match(ids,d$clinic)]))>=2)
+
+# Tables 2/8 and 5/10 formats. Midpoint at an exact quartile boundary.
+describe <- function(x) {
+  q <- quantile(x,c(0,.25,.5,.75,1),type=2,names=FALSE)
+  c(q[1:3],mean(x),q[4:5],if(abs(mean(x))>1e-10) sd(x)/abs(mean(x)) else NA_real_)
+}
+analyse <- function(model,adjust=FALSE) {
+  ratio <- model %in% c("rr","rate")
+  y <- switch(model,mean="outcome",rd="event",rr="event",rate="events")
+  form <- reformulate(c("arm",if(adjust) "baseline"),response=y)
+  # Clarify: linear diagnostic regression, including for binary risks.
+  # For counts the linear screen uses raw counts, without exposure adjustment.
+  linear <- function(x) {
+    m <- lm(form,data=x,na.action=na.fail)
     stopifnot(!anyNA(coef(m)))
     m
   }
-  # Clarify. Leverage sums the hat diagonal. Partial leverage isolates arm.
-  m <- fit(d)
-  z <- if(adjust) residuals(lm(arm ~ baseline,d)) else d$arm-mean(d$arm)
+  fit <- function(x) {
+    if(!ratio) return(linear(x))
+    if(any(tapply(x[[y]],x$arm,sum)==0)) stop("No events in an arm")
+    x$off <- if(model=="rate") log(x$years) else 0
+    m <- glm(form,data=x,family=poisson(link="log"),offset=off,
+             control=glm.control(epsilon=1e-12),na.action=na.fail)
+    stopifnot(m$converged,!m$boundary,all(is.finite(coef(m))))
+    m
+  }
+  armcoef <- function(m) unname(coef(m)["arm"])
+  full <- fit(d)
+  if(model=="rr" && any(fitted(full)>1)) warning("Review fitted risks above one")
+  b <- armcoef(full)
+  screen <- linear(d)
+  z <- if(adjust) residuals(lm(arm~baseline,d)) else d$arm-mean(d$arm)
   stopifnot(sum(z^2)>0)
-  b <- unname(coef(m)["arm"])
-  drop <- sapply(g,function(k) unname(coef(fit(d[d$clinic!=k,]))["arm"]))
-  byclinic <- function(v) as.numeric(tapply(v,d$clinic,sum))
-  print(data.frame(clinic=g,n=as.integer(table(d$clinic)),
-      leverage=byclinic(hatvalues(m)),partial=byclinic(z^2)/sum(z^2),
-      omit=drop,change=drop-b),digits=6)
-  # Apply. Gaussian identity GLM via least squares. CV3 centres on the full fit.
-  se <- sqrt((G-1)/G*sum((drop-b)^2))
-  stopifnot(se>0)
+  total <- function(v) as.numeric(tapply(v,d$clinic,sum))
+  # Leave out all people from one clinic, using the same model each time.
+  drop <- t(vapply(ids,function(k) tryCatch({
+    x <- d[d$clinic!=k,]
+    c(armcoef(linear(x)),armcoef(fit(x)))
+  },error=function(e) stop(model,", clinic ",k,": ",conditionMessage(e))),numeric(2)))
+  back <- if(ratio) exp else identity
+  tab <- data.frame(clinic=ids,arm=d$arm[match(ids,d$clinic)],n=as.integer(table(d$clinic)),
+      leverage=total(hatvalues(screen)),partial=total(z^2)/sum(z^2),
+      linear_out=drop[,1],effect_out=back(drop[,2]),change=back(drop[,2])-back(b))
+  stopifnot(abs(sum(tab$partial)-1)<1e-9,abs(sum(tab$leverage)-screen$rank)<1e-9)
+  dist <- data.frame(stat=c("Min","Q1","Median","Mean","Q3","Max","CoV"),
+                     lapply(tab[3:7],describe))
+  # Apply: CV3 is centred on the full coefficient, on the log scale for ratios.
+  se <- sqrt((G-1)/G*sum((drop[,2]-b)^2))
+  stopifnot(is.finite(se),se>0)
   h <- qt(.975,G-1)*se
-  c(estimate=b,cv3=se,lower=b-h,upper=b+h)
+  tag <- if(adjust) "adjusted" else model
+  print(tab,digits=6,row.names=FALSE)
+  print(dist,digits=6,row.names=FALSE)
+  save <- function(x,suffix) write.csv(x,paste0("R-",tag,"-",suffix,".csv"),row.names=FALSE,na="")
+  save(tab,"clinics")
+  save(dist,"summary")
+  result <- data.frame(model=tag,estimate=back(b),cv3=se,lower=back(b-h),upper=back(b+h))
+  save(result,"result")
+  result
 }
-# Refine. A baseline score was specified in advance as prognostic.
-# Evaluate. Keep both fits visible regardless of the direction of change.
-results <- rbind(Apply=analyse(),Refine=analyse(TRUE))
-print(round(results,6))
+# Refine only the continuous example, using the prespecified baseline score.
+# Evaluate the two intervals together. Ratio SEs are on the log scale.
+results <- do.call(rbind,lapply(if(choice=="all") models else choice,function(m) {
+  if(m=="mean") rbind(analyse(m),analyse(m,TRUE)) else analyse(m)
+}))
+print(results,digits=8,row.names=FALSE)

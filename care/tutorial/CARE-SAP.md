@@ -1,11 +1,11 @@
 # Statistical analysis plan
-Draft supplement for a parallel, two-arm cluster randomised trial with a continuous outcome. Replace all brackets, resolve open decisions and obtain statistician approval before unblinding. Retain the approved primary analysis and record any amendments.
+Draft supplement for a parallel, two-arm cluster randomised trial. Choose one outcome and contrast per analysis. Resolve bracketed fields and obtain statistical approval before unblinding.
 ## Trial record
 [Trial title and registration]    /    [SAP version and date]
 [Protocol and section]    /    [Statistician and sign-off date]
 [Date of allocation access]    /    [Amendment history and rationale]
 ## Treatment question
-At [time], we will estimate the mean difference in [outcome and units] between [intervention] and [control], in that order. [Direction] indicates improvement. A clinically important benefit is [threshold and justification]. A clinically important harm is [threshold and justification].
+At [time], estimate the [mean difference, risk difference, risk ratio or rate ratio] for [outcome, units and exposure window]. Compare [intervention] with [control] by subtraction or division in that order. Define [direction of benefit] and [clinically important benefit and harm thresholds with justification].
 We target the [participant or cluster] average effect in [population]. We will handle [intercurrent events] using [strategy] and implement [weighting and justification]. The prespecified primary analysis is [method and role of CARE relative to it].
 ## Design and analysis population
 We randomised [unit] using [allocation ratio, strata, blocks or matching]. We will account for this design using [method]. We expect [number] clusters and [size distribution] under [planning assumptions].
@@ -14,11 +14,11 @@ We will include [participants and clusters under prespecified rules]. We will ha
 Use the observed trial structure to assess the planning assumptions. Complete these specifications before examining treatment results.
 ## C    Clarify the observed data
 By arm, report clusters and participants randomised, retained and analysed. Compare actual cluster sizes [minimum, quartiles, maximum and variation] with [design-stage assumptions]. Show missingness and exclusions with reasons.
-For [model and sample], report each cluster’s leverage, partial leverage for treatment and the estimate with that cluster omitted. Compare each deletion estimate with the full estimate. Flag [criterion] for investigation. Keep influential clusters in the primary analysis unless a prespecified exclusion applies.
+For [sample and linear diagnostic model], tabulate observations, leverage, treatment partial leverage and cluster-out effects. Report [cluster rows or distribution with quartiles, extremes, mean and CoV]. Compare each omitted-cluster estimate with the full fit on [target scale]. Investigate [flagging rule]. Retain valid clusters.
 ## A    Apply the reference analysis
-We will fit [Gaussian identity-link GLM or justified specification] with [treatment coding], [baseline covariates], [design terms] and [weights]. We will estimate [contrast] on [scale]. The independent cluster is [unit].
-We will use CV3 with G independent clusters. Refit the specified model leaving out one cluster at a time. For a linear treatment coefficient, sum the squared differences from the full estimate, multiply by (G − 1)/G and take the square root for the standard error.
-We will report a two-sided [95%] interval using [t with G − 1 degrees of freedom, if justified]. Document [software, version, command and options]. If a refit fails or loses identification, stop and document [prespecified fallback and review process]. Do not silently drop failed refits.
+For differences use [identity link for scores or binary risks]. For ratios use [log-link Poisson for binary risks or counts, with log exposure offset for rates]. Specify [coding, covariates, design terms, exposure and weights]. The independent unit is [cluster].
+For G clusters, refit omitting each cluster in turn. For CV3, sum squared deviations of the refitted treatment coefficients from the full coefficient, multiply by (G − 1)/G and take the square root. For ratios, work on the log scale and exponentiate the estimate and interval limits.
+Use [95%] intervals with [reference distribution and justification]. Record [software and options]. Check [sparse arms, identification, convergence and fitted risks]. For failed refits stop and use [prespecified review and fallback]. Never discard a failed refit.
 # When to refine and what to report
 Keep the decision to use additional modelling separate from whether a result crosses a significance threshold.
 ## R    Refine only when justified

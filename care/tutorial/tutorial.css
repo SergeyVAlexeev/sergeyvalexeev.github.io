@@ -259,3 +259,14 @@ pre{white-space:pre-wrap;word-break:break-word}
 math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif;font-size:1.08em;line-height:normal}
 .formula{overflow-x:auto;padding:18px 8px}
 .formula math{font-size:clamp(17px,4.8vw,24px);margin:auto;width:max-content;max-width:none}
+
+.choose{flex-wrap:wrap}
+#qSearch{display:block;width:100%;background:transparent;color:inherit;font:inherit;padding:9px 12px;margin:6px 0 8px;border:1px solid var(--dim);border-radius:4px}
+#practiceGrid td,#practiceGrid th{padding:7px 9px}
+#practiceGrid td{white-space:nowrap}
+#practiceTables{scroll-margin-top:65px}
+#fitInfo h3{margin-top:22px}
+#code .run{flex-wrap:wrap;gap:8px}
+#code .run code{overflow-wrap:anywhere}
+#code pre{max-height:32rem;overflow:auto}
+@media print{#code pre{max-height:none}#qSearch,#qCount,label[for=qSearch]{display:none}}
