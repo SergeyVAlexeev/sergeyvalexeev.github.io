@@ -270,3 +270,17 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif;f
 #code .run code{overflow-wrap:anywhere}
 #code pre{max-height:32rem;overflow:auto}
 @media print{#code pre{max-height:none}#qSearch,#qCount,label[for=qSearch]{display:none}}
+
+.sapPaper{padding:0;background:transparent;border:0}
+.sapSheet{border-block:1px solid var(--r)}
+.sapLine{display:grid;grid-template-columns:29% 1fr;gap:10px;padding:13px 12px;font-size:16px;line-height:1.45}
+.sapLine+.sapLine{border-top:1px solid var(--r)}
+.sapLine .careLabel,.sapLine.added strong{color:var(--g);font-style:normal}
+.sapLine.added{background:var(--pale);box-shadow:inset 3px 0 var(--g)}
+.before .added,.before .careLabel{display:none}
+@media(prefers-reduced-motion:no-preference){.sapLine.added{animation:revealPlan .32s ease-out}
+@keyframes revealPlan{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}}
+.commandLine{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.commandLine button{font-size:13px;padding:5px 12px}
+#code .snippet{margin:6px 0 15px;padding:13px 15px;border-left:2px solid var(--g);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:540px){.sapLine{grid-template-columns:1fr;gap:3px;padding:10px;font-size:15px}}
