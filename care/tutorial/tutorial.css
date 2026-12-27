@@ -255,3 +255,8 @@ pre{white-space:pre-wrap;word-break:break-word}
  #methods button{display:flex}
  .plot{break-inside:avoid}
 }
+
+/* Native mathematical typesetting, including centered estimator hats. */
+math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif;font-size:1.08em;line-height:normal}
+.formula{overflow-x:auto;padding:18px 8px}
+.formula math{font-size:clamp(17px,4.8vw,24px);margin:auto;width:max-content;max-width:none}

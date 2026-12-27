@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://www.alexeev.pw/care/tutorial/">
 <meta property="og:description" content="What changes when a few clinics recruit most of the patients? Explore the published simulations, work through a real trial and write CARE into your analysis plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="tutorial.css?v=16">
+<link rel="stylesheet" href="tutorial.css?v=17">
 <script src="tutorial.js?v=16" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to tutorial</a>
 <nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="../" id="film">Watch film <span>3:29</span></a></div></nav>
@@ -107,8 +107,8 @@
 <dt>Evaluate</dt><dd>Compare estimates and intervals on the same scale against clinically meaningful benefit and harm. If the conclusions differ, say which one you trust and why.</dd></dl>
 <details><summary>How does the cluster jackknife work?</summary>
 <p>Estimate the treatment coefficient with all clinics, then refit the same model once for each clinic, leaving all its patients out together. For each refit, measure how far the new estimate is from the <em>full</em> estimate. Large shifts increase the standard error.</p>
-<p class="formula">SE<sub>CV3</sub> = √{ (G − 1)/G × ∑<sub>g</sub> (β̂<sub>−g</sub> − β̂)² }</p>
-<p>G counts independent clinics. β̂ is the full estimate and β̂<sub>−g</sub> omits clinic g. The linear example below uses a t reference distribution with G − 1 degrees of freedom. If a deletion leaves an arm empty or a coefficient unidentified, document the failure and review the design. Do not drop that refit from the sum.</p></details>
+<p class="formula"><math display="block" aria-label="CV3 standard error equals the square root of (G minus one) over G times the sum, over g from one to G, of the squared difference between the estimate omitting clinic g and the full estimate."><mrow><msub><mi mathvariant="normal">SE</mi><mi mathvariant="normal">CV3</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mrow><mi>G</mi><mo>−</mo><mn>1</mn></mrow><mi>G</mi></mfrac><munderover><mo>∑</mo><mrow><mi>g</mi><mo>=</mo><mn>1</mn></mrow><mi>G</mi></munderover><msup><mrow><mo>(</mo><msub><mover accent="true"><mi>β</mi><mo>^</mo></mover><mrow><mo>−</mo><mi>g</mi></mrow></msub><mo>−</mo><mover accent="true"><mi>β</mi><mo>^</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math></p>
+<p>G counts independent clinics. <math aria-label="beta hat"><mover accent="true"><mi>β</mi><mo>^</mo></mover></math> is the full estimate and <math aria-label="beta hat with clinic g omitted"><msub><mover accent="true"><mi>β</mi><mo>^</mo></mover><mrow><mo>−</mo><mi>g</mi></mrow></msub></math> omits clinic g. The linear example below uses a t reference distribution with G − 1 degrees of freedom. If a deletion leaves an arm empty or a coefficient unidentified, document the failure and review the design. Do not drop that refit from the sum.</p></details>
 <details><summary>When is it worth refining?</summary>
 <p>The paper gives several reasons. The first interval may cover both meaningful benefit and harm. Missing outcomes may require assumptions to address the trial question. A fragile design may warrant a sensitivity analysis. A credible model may offer more precision, prior information may guide the analysis, or the protocol may require a particular method.</p>
 <p>Decide in advance which circumstances justify which analysis. A p-value above 0.05 is no reason on its own to try a different model.</p></details>
