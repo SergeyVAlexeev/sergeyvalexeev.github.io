@@ -27,7 +27,7 @@ Q('#rows').innerHTML=data.map(a=>'<tr><td>'+a.c+'</td><td>'+arm(a)+'</td><td>'+a
 function render(){
 let a=data[pick]
 tabs.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===step))
-let title=['Which clinics carry the most weight?','Leave one clinic out','Where does the extra precision come from?','What would you put in the abstract?'][step]
+let title=['Which clinics carry the most weight?','Leave one clinic out','Where does the extra precision come from?','How would you report this outcome?'][step]
 let lead=['Choose a clinic. Compare the last two circles, then switch from patient counts to the share of weight each clinic carries in estimating the treatment effect.','Start with the fitted generalised linear model. Omit the selected clinic or choose another circle. Then put it back. Watch the estimated difference in depression scores move.','A more precise estimate could be useful. Could you justify assuming the same correlation for every pair of patients within any one clinic?','Compare the dots first, then the intervals. Negative values favour treatment. Both analyses use the same 633 patients.'][step]
 let left=step<2?clinics():chart(step===3||extra)
 let side='<div class="k">Clinic '+a.c+' · '+arm(a)+'</div>'
@@ -39,9 +39,9 @@ left+=scale()+'<div class="buttons"><button id="toggle" class="primary">'+(omit?
 side+='<div class="figure">'+fmt(omit?a.loo:-1.079)+' points</div><div class="k">'+(omit?'Without clinic '+a.c:'All 16 clinics')+'</div><p>'+(omit?'With all clinics the estimate is −1.079. Omitting this one makes the apparent benefit '+(a.loo < -1.079?'larger.':'smaller.'):'The full estimate favours treatment by just over one point. The vertical tick marks this estimate throughout.')+'</p><p class="small">CV3 uses all 16 deletion estimates to measure uncertainty. This check gives no reason by itself to exclude a clinic.</p>'
 }else if(step===2){
 left+='<div class="buttons"><button class="primary" id="toggle">'+(extra?'Show Apply alone':'Add exchangeable GEE')+'</button></div>'
-side='<div class="k">Optional step</div><h3>'+(extra?'Two choices changed':'Start with Apply')+'</h3><p>'+(extra?'The exchangeable GEE assumes a common within-clinic correlation and uses CV1 instead of CV3. You cannot attribute the narrower interval to correlation alone.':'The GLM interval includes both improvement and a small worsening. The trial authors’ approach adds assumptions. Explore it alongside Apply.')+'</p><p class="small">Unequal clinic sizes alone do not disprove exchangeability. Ask what evidence supports a common correlation.</p>'
+side='<div class="k">Optional step</div><h3>'+(extra?'Two choices changed':'Start with Apply')+'</h3><p>'+(extra?'The GEE uses one working correlation for every pair within any clinic. That can change clinic weights. The variance estimator also changes from CV3 to CV1, so we cannot tell how much each change contributed.':'The GLM interval includes both improvement and a small worsening. Add the exchangeable GEE refitted in the CARE paper to compare the two intervals.')+'</p><p class="small">Unequal clinic sizes alone do not disprove exchangeability. With just 16 clinics, how reliable is the narrower interval?</p>'
 }else{
-side='<div class="k">Table 11 · nine months</div><h3>Same direction, different certainty</h3><p>Only the GEE interval excludes zero. With 16 clinics and concentrated influence, the paper gives greater weight to the wider CV3 interval.</p><details><summary>See suggested abstract wording</summary><blockquote>“Both analyses suggest a modest improvement in symptoms. The evidence for that improvement is sensitive to the method of analysis.”</blockquote></details>'
+side='<div class="k">Table 11 · nine months</div><h3>Same direction, different certainty</h3><p>Only the GEE interval excludes zero. With 16 clinics and concentrated influence, the paper gives greater weight to the wider CV3 interval.</p><details><summary>See suggested wording</summary><blockquote>“For the additional continuous outcome, mean PHQ-9 scores were about one point lower with intervention. The estimated differences were −1.079 points (95% CI −2.579 to 0.421) with Apply and −1.022 (−1.879 to −0.165) with GEE. Only the GEE interval excluded zero.”</blockquote></details>'
 }
 Q('#stage').innerHTML='<h3>'+title+'</h3><p>'+lead+'</p><div class="split"><div>'+left+'</div><div class="side" aria-live="polite">'+side+'</div></div>'
 Q('#back').disabled=step===0;Q('#back').style.visibility=step?'visible':'hidden'
@@ -253,6 +253,8 @@ function showShort(k){
  }
  document.querySelectorAll('.geeOnly').forEach(el=>el.hidden=k!=='mean')
  Q('#shortTitle').textContent=topics[k][0]
+ Q('#refineNote').textContent=k==='mean'?'Compare Apply with the planned exchangeable GEE in Refine.':'This example shows Clarify and Apply. If your team planned a GEE, use that fit for Refine and compare the same effect measure.'
+ Q('#clinicLesson').hidden=k!=='rr'||view!=='clinics'
  Q('#logNote').hidden=!['rr','rate'].includes(k)
 }
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
@@ -271,7 +273,7 @@ document.querySelectorAll('[data-snippet]').forEach(b=>b.onclick=async()=>{
 const topics={
  mean:['Mean difference','Both models compare the same 120 patients at the same baseline score. Apply uses linear regression with CV3. Refine uses exchangeable GEE with robust CV1 errors.','The estimated difference barely moves. The GEE interval is narrower, but both intervals include zero. What supports a common within-clinic correlation here?'],
  rd:['Risk difference','Fit the binary event indicator with an identity link, adjusting for baseline.','The adjusted risk is about 4.06 percentage points lower with intervention. The interval includes zero.'],
- rr:['Risk ratio','Fit log-link Poisson to the binary event indicator, adjusting for baseline.','At the same baseline score, estimated risk is about 10% lower with intervention. The interval includes one.'],
+ rr:['Risk ratio','Fit log-link Poisson to the binary event indicator, adjusting for baseline.','At the same baseline score, estimated risk is about 10% lower with intervention. The interval includes both benefit and harm. Look at clinics 11 and 12 below.'],
  rate:['Rate ratio','Fit log-link Poisson to the count of events, adjusting for baseline and using log time at risk as an offset.','The estimated rate is about 32% lower with intervention. The interval includes one.']
 }
 let outcome='mean',binary='rd',view='clinics'
@@ -295,7 +297,7 @@ function refresh(){
   return a.concat(r.slice(rows?3:2,ratio?undefined:rows?6:5).slice(0,ratio?4:3).map(x=>x===''?'—':fmtNum(x)))
  })
  Q('#practiceGrid').innerHTML=table(title+' · '+(k==='gee'?'Refine':'Apply')+' · '+(rows?'12 clinics':'Across clinics'),head,body)
- Q('#diagNote').textContent=(rows?'Each row omits the named clinic when calculating the effect. ':'Each column is summarised separately. ')+(ratio?'Linear out shows the linear diagnostic fit. The last column gives the ratio after refitting without that clinic.':'Partial leverage is shown as a fraction. The cluster-out effect is the estimate with one clinic omitted.')
+ Q('#diagNote').textContent=(rows?'Each row omits the named clinic when calculating the effect. ':'Each column is summarised separately. ')+(ratio?'Linear out is a difference from the linear model. The last column is the ratio from the refitted Poisson model.':'Partial leverage is shown as a fraction. The cluster-out effect is the estimate with one clinic omitted.')
  Q('#saveTable').href='data:text/csv;charset=utf-8,'+encodeURIComponent(raw.map(r=>r.join(',')).join('\r\n'))
  Q('#saveTable').download=k+'-'+view+'.csv'
  showShort(k)

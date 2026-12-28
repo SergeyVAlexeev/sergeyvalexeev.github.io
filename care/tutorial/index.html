@@ -12,7 +12,7 @@
 <meta property="og:description" content="What changes when a few clinics recruit most of the patients? Explore the published simulations, work through a real trial and write CARE into your analysis plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tutorial.css?v=22">
-<script src="tutorial.js?v=22" defer></script></head>
+<script src="tutorial.js?v=23" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to tutorial</a>
 <nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="../" id="film">Watch film <span>3:29</span></a></div></nav>
 <div class="layout">
@@ -31,7 +31,7 @@
 <main id="main">
 <header><div class="k">Trial methods &nbsp; / &nbsp; Interactive tutorial</div>
 <h1>Using CARE in a cluster randomised trial</h1>
-<p class="lead">Already have a trial analysis? Two simple checks can show which clinics drive the result and whether your conclusion depends on extra assumptions.</p>
+<p class="lead">Keep your planned analysis. Add a table showing which clinics drive the result and a second estimate with a 95% confidence interval. Would you still draw the same conclusion?</p>
 <p class="small">Sergey Alexeev &amp; Rachael L. Morton &nbsp; · &nbsp; <a href="https://doi.org/10.1002/sim.70610"><i>Statistics in Medicine</i> (2026)</a></p>
 </header>
 <section id="problem">
@@ -52,14 +52,15 @@
 </section>
 <section id="protocol"><div class="k">The four steps</div>
 <h2>One diagnostic table. One reference analysis.</h2>
-<p>Keep the analysis you planned. For a straightforward parallel trial, you can add both checks to the data you already have.</p>
+<p>Suppose your team already used generalised estimating equations (GEE) for a parallel cluster trial. That analysis stays primary and fills the Refine step. You only need two new outputs.</p>
 <dl class="steps">
-<dt>Clarify</dt><dd>Run <code>summclust</code>. Which clinics carry the most weight? How far does the estimate move when you leave each one out?</dd>
+<dt>Clarify</dt><dd>Run <code>summclust</code> for a clinic table. Compare who was recruited with who was analysed by clinic and arm. Could missing outcomes change the answer? Which clinics carry the most weight in the linear model? Check how far your chosen estimate moves when you leave each clinic out.</dd>
 <dt>Apply</dt><dd>Keep the planned covariates. Fit a linear model for a difference or a log-link Poisson model for a ratio. Use the cluster jackknife (CV3) for uncertainty.</dd>
-<dt>Refine <small>Optional</small></dt><dd>Already committed to a different model? Use it here. A protocol requirement is enough reason to include it, even when Apply gives a precise answer.</dd>
-<dt>Evaluate</dt><dd>Compare the estimates and intervals on the same scale. Would you reach the same clinical conclusion?</dd>
+<dt>Refine <small>Optional</small></dt><dd>Use the model your trial already requires. If you have no reason to fit another model, skip this step.</dd>
+<dt>Evaluate</dt><dd>Check that both analyses answer the same question. Compare estimates and intervals against a difference that would matter to patients.</dd>
 </dl>
-<p><strong>What did the extra assumptions buy you?</strong> If the conclusion depends on a narrower interval, the team needs to explain why the assumptions behind that extra precision are credible in the clinics that took part.</p>
+<p><strong>Check who counts most.</strong> Even with identical covariates, exchangeable GEE can change the weight each clinic carries. If treatment works differently in large and small clinics, the two estimates may describe different averages.</p>
+<p> If the conclusion depends on a narrower interval, the team needs to explain why the assumptions behind that extra precision are credible in the clinics that took part.</p>
 <p><a href="#code">Try the commands in R or Stata ↓</a> &nbsp; · &nbsp; <a href="#example">See a real trial ↓</a></p>
 <details><summary>How does the cluster jackknife work?</summary>
 <p>Estimate the treatment coefficient with all clinics, then refit the same model once for each clinic, leaving all its patients out together. For each refit, measure how far the new estimate is from the <em>full</em> estimate. Large shifts increase the standard error.</p>
@@ -116,14 +117,15 @@
 <section id="example">
 <div class="k">Worked example &nbsp; / &nbsp; Healthy Options</div>
 <h2>Two clinics, 78 patients each</h2>
-<p>In Tanzania, 16 antenatal clinics were randomised. The nine-month analysis included 633 patients. Did the intervention reduce symptoms of depression? A negative difference in PHQ-9 scores favours the intervention.</p>
+<p>The <a href="https://doi.org/10.1371/journal.pmed.1004112">Healthy Options trial</a> in Tanzania asked whether fewer women scored 9 or more on the PHQ-9 depression questionnaire at nine months. The trial did not establish a reduction on that primary outcome.</p>
+<p>Here we follow the CARE paper’s analysis of an <strong>additional outcome</strong> in 633 patients across 16 clinics. How much did the average PHQ-9 score differ between groups? A negative difference favours the intervention.</p>
 <p>The two largest clinics contributed 78 patients each. Yet one accounted for <strong>25.2%</strong> of the variation used to estimate the treatment coefficient and the other for <strong>9.4%</strong>. The paper calls this share <em>partial leverage</em>. Follow those two clinics through the analysis.</p>
 <div class="tabs" id="steps" aria-label="CARE steps" role="group"></div>
 <div id="walk"><div id="stage"></div><div class="row" id="navline"><button id="back">Back</button><span class="small" id="position"></span><button id="next" class="primary">Next</button></div>
 </div><details><summary>Inspect the 16 clinics and the source of the numbers</summary><p>Healthy Options, Tanzania. The nine-month analysis included 633 patients in 16 randomised clinics. Lower PHQ-9 scores indicate fewer symptoms. The contrast is intervention minus control. Clinic numbers are identifiers from the film.</p><div class="wide"><table><thead><tr><th>Clinic</th><th>Arm</th><th>Patients</th><th>Partial leverage</th><th>Estimate if omitted</th></tr></thead><tbody id="rows"></tbody></table></div><p>See <a href="https://doi.org/10.1002/sim.70610">CARE, case study IV, Tables 10 and 11</a>. The paper reports summary diagnostics. Clinic rows come from the film’s underlying illustration. Selecting a clinic recalls a stored estimate. No patient records are loaded or models fitted here. <a href="https://doi.org/10.1371/journal.pmed.1004112">Original trial</a></p></details>
 
 <details><summary>Read both estimates and their 95% confidence intervals</summary>
-<table><thead><tr><th>Method</th><th>Estimate</th><th>95% interval</th></tr></thead><tbody>
+<table><caption>CARE Table 11 · Mean PHQ-9 difference at nine months (points)</caption><thead><tr><th>Method</th><th>Estimate</th><th>95% interval</th></tr></thead><tbody>
 <tr><th>Apply · GLM, CV3</th><td>−1.079</td><td>−2.579 to 0.421</td></tr>
 <tr><th>Refine · GEE, CV1</th><td>−1.022</td><td>−1.879 to −0.165</td></tr></tbody></table>
 <p>Both estimates suggest an improvement of about one point. Only the second interval excludes zero. The refinement changes the working correlation and the variance estimator together, so we cannot isolate the contribution of either change.</p></details>
@@ -146,13 +148,13 @@
 <p><a href="#practiceTables">Switch between clinic rows and summaries in the practice example ↓</a></p></section>
 <section id="code"><div class="k">Implement CARE &nbsp; / &nbsp; Fictional data</div>
 <h2>Run CARE in R or Stata</h2>
-<p>These 12 clinics enrolled 120 people. Pick the outcome and the comparison your team planned. Each example uses the same clinic assignments. All outcomes here are fictional and lower values are favourable.</p>
+<p>These 12 clinics enrolled 120 people. Lower values are favourable. Choose the comparison your team planned. For a yes/no event, choose <strong>Binary</strong>, then <strong>Risk difference</strong> for percentage points or <strong>Risk ratio</strong> for relative risk.</p>
 <div class="options choose" role="group" aria-label="Outcome"><button data-outcome="mean" aria-pressed="true">Continuous</button><button data-outcome="binary" aria-pressed="false">Binary</button><button data-outcome="rate" aria-pressed="false">Count</button></div>
 <div class="options choose" id="binChoice" role="group" aria-label="Binary contrast" hidden><button data-effect="rd" aria-pressed="true">Risk difference</button><button data-effect="rr" aria-pressed="false">Risk ratio</button></div>
 <p>Extract the <a download href="CARE-practice.zip">practice pack ↓</a> and start a fresh session in that folder. The pack includes the authors’ <a href="https://github.com/mattdwebb/summclust/tree/ed4fd9311783333dc1702c5ffba0da8f665d9b58">summclust 5.1.1 files</a> for both languages. Use a new folder so an older copy cannot take precedence.</p><div class="options" role="group" aria-label="Software"><button data-lang="rscript" aria-pressed="true">R</button><button data-lang="stata" aria-pressed="false">Stata</button></div>
 <h3 id="shortTitle"></h3>
-<p>The trial team chose baseline score before seeing the results. Every fit below includes treatment and baseline. For the continuous outcome, compare Apply with the planned exchangeable GEE. Run the blocks in order.</p>
-<div id="rscript" ><details><summary>First time using these R packages?</summary><p>Run once if needed. The setup below loads the authors’ R file from the extracted pack.</p><pre>install.packages(c("sandwich", "lmtest", "geepack"))</pre></details><div class="block"><div class="commandLine"><strong>Once per session</strong><button data-snippet="rSetup">Copy</button></div><pre class="snippet" id="rSetup"></pre></div><div class="block"><div class="commandLine"><strong>Clarify · clinic table</strong><button data-snippet="rClarify">Copy</button></div><pre class="snippet" id="rClarify"></pre></div><div class="block"><div class="commandLine"><strong>Apply · GLM with CV3</strong><button data-snippet="rModel">Copy</button></div><pre class="snippet" id="rModel"></pre></div><div class="geeOnly"><div class="commandLine"><strong>Refine · exchangeable GEE with CV1</strong><button data-snippet="rGee">Copy</button></div><pre class="snippet" id="rGee"></pre></div><details><summary>How the calculations work · full R script</summary><p>Run in a fresh session from the extracted folder. This writes tables and replaces matching practice CSVs.</p><div class="run"><code id="rscriptCmd"></code><a download href="CARE.R">Download CARE.R ↓</a></div><pre># CARE practice | R with geepack and lmtest | run in a fresh extracted folder
+<p>Run the blocks in order. Every model includes treatment and the prespecified baseline score. <span id="refineNote"></span> <a href="#fitInfo">Check expected results ↓</a></p>
+<div id="rscript" ><details><summary>Install missing R packages before running the blocks</summary><p>Run this once in R if needed. The full script for a risk difference, risk ratio or rate ratio also works with base R alone.</p><pre>install.packages(c("sandwich", "lmtest", "geepack"))</pre></details><div class="block"><div class="commandLine"><strong>Once per session</strong><button data-snippet="rSetup">Copy</button></div><pre class="snippet" id="rSetup"></pre></div><div class="block"><div class="commandLine"><strong>Clarify · clinic table</strong><button data-snippet="rClarify">Copy</button></div><pre class="snippet" id="rClarify"></pre></div><div class="block"><div class="commandLine"><strong>Apply · GLM with CV3</strong><button data-snippet="rModel">Copy</button></div><pre class="snippet" id="rModel"></pre></div><div class="geeOnly"><div class="commandLine"><strong>Refine · exchangeable GEE with CV1</strong><button data-snippet="rGee">Copy</button></div><pre class="snippet" id="rGee"></pre></div><details><summary>How the calculations work · full R script</summary><p>Run the selected command in a terminal in the extracted folder. To run everything, install <code>geepack</code> and <code>lmtest</code> first, then use <code>Rscript --vanilla CARE.R all</code>. This replaces matching practice CSVs.</p><div class="run"><code id="rscriptCmd"></code><a download href="CARE.R">Download CARE.R ↓</a></div><pre># CARE practice | R with geepack and lmtest | run in a fresh extracted folder
 # Rscript --vanilla CARE.R [mean|rd|rr|rate|all]
 # Writes R-*.csv, replacing earlier practice outputs of the same name.
 choice &lt;- if(length(commandArgs(TRUE))) commandArgs(TRUE)[1] else &quot;all&quot;
@@ -381,11 +383,11 @@ if inlist(&quot;`choice&#x27;&quot;,&quot;all&quot;,&quot;mean&quot;) {
     export delimited using &quot;Stata-gee-result.csv&quot;, replace
 }
 display &quot;CARE complete&quot;
-</pre></details></div><p class="small geeOnly">Use the interval from the final command. Both examples use 11 degrees of freedom. The R covariance adjustment matches Stata’s finite-cluster correction. The default GEE z interval uses a different reference distribution.</p><div aria-live="polite" id="fitInfo"></div>
+</pre></details></div><p class="small geeOnly">Use the interval from the final command. Both examples use 11 degrees of freedom. The R covariance adjustment matches Stata’s finite-cluster correction. The default GEE z interval uses a different reference distribution.</p><p class="small">Before using your own data, check that every fit converged and returned a treatment estimate, including all leave-one-clinic-out fits. For binary outcomes, inspect fitted risks in every fit for values outside 0 to 1. Investigate failures before interpreting the interval. The practice commands do not automate every check.</p><div aria-live="polite" id="fitInfo"></div>
 <h3 id="practiceTables">Inspect the diagnostics</h3>
 <div class="options choose" role="group" aria-label="Diagnostic table"><button data-view="clinics" aria-pressed="true">Individual clinics</button><button data-view="summary" aria-pressed="false">Distribution summary</button></div>
 <div class="wide" tabindex="0" id="practiceGrid"></div>
-<p class="small" id="diagNote"></p><a id="saveTable" download>Download this table ↓</a>
+<p class="small" id="diagNote"></p><p id="clinicLesson" hidden><strong>Compare clinics 11 and 12.</strong> Clinic 12 has the most partial leverage in the linear model. Leaving it out moves the risk ratio from 0.903 to 0.923. Leaving out clinic 11 moves it to 1.140, crossing 1. Check what happened at clinic 11 and report the sensitivity. Keep the clinic in the analysis.</p><a id="saveTable" download>Download this table ↓</a>
 <details><summary>How are the two tables calculated?</summary>
 <p>As in the paper’s binary examples, Clarify uses a linear regression to inspect the design. Leverage and treatment partial leverage refer to this regression. Linear out is the treatment coefficient after deleting a clinic. For counts this is a raw count difference and ignores exposure.</p>
 <p>For a log link, the extra column refits the actual Poisson model and shows the resulting ratio. Use those log coefficients for CV3. Linear leverage alone cannot tell you how a Poisson estimate will move.</p>
@@ -463,7 +465,7 @@ display &quot;CARE complete&quot;
 <h3>Refine and Evaluate</h3>
 <details><summary>Is Refine compulsory?</summary><p>Refine is optional in CARE. If your protocol requires a different model, run it as planned. That requirement alone justifies Refine (section 2.3, R6). You do not need an inconclusive Apply result first. If Apply is already your planned model, you need a separate reason to add another one.</p></details>
 <details><summary>What if Apply and Refine disagree?</summary><p>Check that both analyses address the same question, sample, scale and weighting. Compare the estimates and uncertainty separately. Identify the added assumptions and explain whether the decision changes at the clinical threshold. Keep both results visible.</p></details>
-<details><summary>Which result belongs in the abstract?</summary><p>Identify the prespecified primary analysis and report the effect with its interval. If the conclusion depends on the method, give both estimates and explain the uncertainty. The Evaluate step in the Tanzania example illustrates wording.</p></details>
+<details><summary>Which result belongs in the abstract?</summary><p>Identify the prespecified primary analysis and report the effect with its interval. If the conclusion depends on the method, give both estimates and explain the uncertainty. The Tanzania example illustrates how to describe an additional outcome separately.</p></details>
 <h3>Other designs</h3>
 <details><summary>How do I handle matched pairs or stratified allocation?</summary><p>Preserve the actual randomisation restrictions. Decide how pairs or strata enter the model, which units can be deleted and how inference will be calibrated. A deletion that removes the only comparison in a stratum requires a design-specific plan.</p></details>
 <details><summary>Can I use CARE in a stepped-wedge trial?</summary><p>Use Clarify to map recruitment and missingness by clinic, period and rollout sequence. Specify time effects, exposure duration and the target contrast. The paper identifies staggered rollout as further work. The parallel-arm scripts do not implement a stepped-wedge estimator.</p></details>
