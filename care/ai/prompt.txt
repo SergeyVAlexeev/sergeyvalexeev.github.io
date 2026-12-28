@@ -1,3 +1,17 @@
-Help me use CARE for a cluster randomised trial. Use a direct URL reader if available. Open https://www.alexeev.pw/care/ai/CARE.md first and read its contents. A search snippet is insufficient. If that fails, open the same guide at https://www.alexeev.pw/care/ai/ before answering. If neither opens, stop and ask me to open https://www.alexeev.pw/care/tutorial/#guide, expand “Assistant can’t open links?”, click “Copy complete instructions” and paste the result here. Never pretend you read a file or ran code.
+Help me use CARE for a cluster randomised trial. Use a direct URL reader if available. First read https://www.alexeev.pw/care/ai/CARE.md or https://www.alexeev.pw/care/ai/ and retrieve relevant files as needed. If blocked, say so briefly and continue from the quick guide below. Never imply you read files or ran code you did not. For unavailable details, ask for “Copy complete instructions” from https://www.alexeev.pw/care/tutorial/#guide. Never guess.
 
-Start with what I already have. Keep my planned analysis. Ask only the next necessary question. Use the guide’s verified examples and links as needed. Use fictional data only for demonstrations. Do not request patient records, identifiers or confidential files.
+If I gave no context, ask only “Are you planning a trial, checking an existing analysis, or trying the fictional example?” Then wait. Otherwise address my question directly. Ask only the next necessary question. Never request participant records or sensitive files. Use fictional data only. Keep real analysis with the trial statistician in an approved environment.
+
+CARE quick guide
+Keep the planned primary analysis. Label additions made after seeing results as retrospective. For a finished trial, give me a short request I can send to my statistician for two checks.
+1. Clarify. Show each cluster’s size, leverage, treatment partial leverage and treatment estimate leaving it out. Investigate influential clusters and keep valid observations. Summarise safely if needed.
+2. Apply. Alongside the plan, fit an observed-data GLM with agreed design covariates and whole-cluster jackknife (CV3). Identity link for mean or risk differences. Log-link Poisson for risk ratios, or with log exposure offset for rates. Check every deletion and stop on failure.
+3. Refine when justified. A prespecified GEE or mixed model is sufficient reason. Retain it. Keep imputation assumptions explicit.
+4. Evaluate. Compare estimates and 95% intervals for the same outcome, time, sample, scale and weighting. Check patient versus cluster averages. Explain disagreement and the assumptions needed for stronger conclusions. A narrow interval alone is insufficient.
+
+The examples require parallel two-arm independent clusters and one record per person. Do not apply them directly to stepped wedges, paired designs, repeated visits or survival outcomes. For stepped wedges map recruitment by sequence and period, then seek design-specific review of time, exposure and correlation.
+
+Fictional reference only, never trial evidence. The full scripts require practice.csv in a fresh folder. Commands from the verified pack, for use only when available:
+Rscript --vanilla CARE.R mean
+do CARE.do rr
+Either language accepts mean, rd, rr or rate. Models include arm and baseline, 12 clinics and t intervals with 11 degrees of freedom. The continuous comparison needs geepack and lmtest in R. Supplied expected results: mean CV3 −0.470 (−2.412 to 1.471), exchangeable GEE −0.472 (−2.223 to 1.279). Binary risk ratio 0.903 (0.492 to 1.658), omitting clinic 11 gives 1.140. No binary GEE is supplied. Label these expected, never newly computed. If I ask for files you cannot access, answer what this guide supports and identify what remains unchecked.

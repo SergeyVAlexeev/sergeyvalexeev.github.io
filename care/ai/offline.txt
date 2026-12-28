@@ -40,6 +40,12 @@ Check the independent randomisation unit, arms, outcome, scale, follow-up, sampl
 CV3 uses the sum of squared deviations of whole-cluster deletion coefficients from the full coefficient, multiplied by (G − 1)/G, then square rooted. Use t with G − 1 degrees of freedom here (11). Ratios have log-scale standard errors. Exponentiate the coefficient and limits. Linear diagnostics for the count screen ignore exposure. Inspect the actual Poisson deletion contrasts separately. The GEE comparison is for mean only. Compare estimates, SE and limits with expected.csv within 0.000001 using the model key. Check each clinic and distribution summary against the matching reference files by identifier. Separate passed, failed and unchecked items. Stop before adaptation on a mismatch. Never describe fictional results as evidence about a real trial.
 
 
+## Published examples, separate from the fictional practice files
+
+In nine Dutch schools the adjusted difference in change in mean fat-free mass was 0.860 kg (95% CI −0.241 to 1.961) with CV3 and 0.933 (0.042 to 1.824) in the mixed model. The 716 observations include repeated measurements. Use the published results (Table 3), not the parallel teaching scripts.
+
+The Tanzania trial did not establish a reduction in its primary binary outcome (PHQ-9 score at least 9). For a separate continuous outcome, 633 observed participants in 16 clinics had an adjusted difference at nine months of −1.079 points (95% CI −2.579 to 0.421) with GLM and CV3, versus −1.022 (−1.879 to −0.165) with exchangeable GEE and CV1. Only the latter interval excludes zero. Weighting and variance choices can both matter. The paper gives greater weight here to the wider benchmark interval (Table 11).
+
 ## Offline questions and answers
 
 # CARE questions from trial teams
