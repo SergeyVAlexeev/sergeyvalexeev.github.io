@@ -11,8 +11,8 @@
 <meta property="og:url" content="https://www.alexeev.pw/care/tutorial/">
 <meta property="og:description" content="What changes when a few clinics recruit most of the patients? Explore the published simulations, work through a real trial and write CARE into your analysis plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="tutorial.css?v=24">
-<script src="tutorial.js?v=24" defer></script></head>
+<link rel="stylesheet" href="tutorial.css?v=25">
+<script src="tutorial.js?v=25" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to tutorial</a>
 <nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="../" id="film">Watch film <span>3:29</span></a></div></nav>
 <div class="layout">
@@ -36,31 +36,33 @@
 </header>
 <section id="problem">
 <h2>The same 1,000 patients, spread differently</h2>
-<p>You plan for 20 clinics to recruit 50 patients each. In practice, one clinic recruits five and another recruits 150. You still have <strong>1,000 patients, 20 clinics and an average of 50 patients per clinic.</strong> All three numbers match the plan. What did they miss?</p>
+<p>You plan for 20 clinics to recruit 50 patients each. In practice, one clinic recruits five and another recruits 150. You still have <strong>1,000 patients, 20 clinics and an average of 50 patients per clinic.</strong> All three numbers match the plan.</p>
+<p>Now suppose two patients in the same clinic have an outcome correlation of 0.15. We hold this <strong>intraclass correlation coefficient (ICC)</strong> fixed as you move the slider. It’s a planning assumption. The recruitment counts alone can’t tell us how similar patients’ outcomes are.</p>
 <figure class="demo">
 <dl class="recruitment">
 <div><dt>Patients</dt><dd>1,000</dd></div>
 <div><dt>Clinics</dt><dd>20</dd></div>
 <div><dt>Mean clinic size</dt><dd>50</dd></div>
+<div><dt>Assumed ICC</dt><dd>0.15</dd></div>
 <div><dt>Coefficient of variation</dt><dd><output id="sizeCV" for="imbalance">0.85</output></dd></div>
 </dl>
 <svg id="distribution" viewBox="-10 -16 760 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Patients per clinic"></svg>
 <div class="row small"><span id="sizes">5 to 150 patients per clinic</span><span>Dashed line = mean (50)</span></div>
 <label class="sr" for="imbalance">Change the spread of clinic sizes</label>
 <div class="slider"><button id="balanced">As planned</button><input id="imbalance" type="range" value="100" min="0" max="100"><button id="uneven">As recruited</button></div>
-<figcaption>Each bar is one clinic. Move the slider to see what the average hides. The coefficient of variation (CoV) is the sample standard deviation divided by the mean. It rises from 0 for equal clinics to 0.85 as recruited. <a id="save" download="clinic-sizes.svg">Save figure</a></figcaption>
+<figcaption>Each bar is one clinic. The coefficient of variation (CoV) measures the spread of clinic sizes. Divide their sample standard deviation by their mean. When every clinic recruits 50, the CoV is zero. <a id="save" download="clinic-sizes.svg">Save figure</a></figcaption>
 </figure>
-<p><strong>That’s why CARE starts with Clarify.</strong> Look at the spread of clinic sizes, even when the total and the average match your plan.</p>
+<p><strong>Same mean, same assumed ICC, different recruitment.</strong> The ICC describes how outcomes within a clinic are related. It tells you nothing about which clinics recruited most patients. And even two clinics of the same size can carry very different weight in your result.</p>
 <p>People attending one clinic share staff, routines and local conditions. If a particularly effective nurse works in the largest clinic, many patients may improve together. Everyone at that clinic shares one treatment assignment. <strong>There were 20 randomised units, even though you measured 1,000 outcomes.</strong></p>
 <p>More patients can improve precision. But another 50 patients at an existing clinic still share one treatment assignment. Adding a clinic gives you another randomised unit. When a few clinics carry much of the comparison, the way you calculate uncertainty can change what you conclude.</p>
-<details><summary>Why the planned correlation may tell you too little</summary>
-<p>Two patients seeing the same nurse might have more in common than two patients attending different shifts. A single intracluster correlation can be useful for planning. It cannot tell you whether the patients who determine most of the treatment comparison share that correlation. Check the actual clinic sizes, missing outcomes and influence before interpreting the interval.</p></details>
+<details><summary>Do I need to estimate the ICC to run Apply?</summary>
+<p>No. An ICC can help you plan recruitment. For Apply, the cluster jackknife estimates uncertainty by leaving out one whole clinic at a time. It does not require you to specify a common correlation. Still report the ICC if your trial requires it.</p></details>
 </section>
 <section id="protocol"><div class="k">The four steps</div>
 <h2>One diagnostic table. One reference analysis.</h2>
 <p>Suppose your team already used generalised estimating equations (GEE) for a parallel cluster trial. That analysis stays primary and fills the Refine step. You only need two new outputs.</p>
 <dl class="steps">
-<dt>Clarify</dt><dd>Run <code>summclust</code> for a clinic table. Compare who was recruited with who was analysed by clinic and arm. Could missing outcomes change the answer? Which clinics carry the most weight in the linear model? Check how far your chosen estimate moves when you leave each clinic out.</dd>
+<dt>Clarify</dt><dd>Run <code>summclust</code> for a clinic table. Compare numbers recruited and analysed by clinic and arm. Could missing outcomes change the answer? Which clinics carry the most weight in the linear comparison? Then leave each clinic out in turn. How far does your estimate move?</dd>
 <dt>Apply</dt><dd>Keep the planned covariates. Fit a linear model for a difference or a log-link Poisson model for a ratio. Use the cluster jackknife (CV3) for uncertainty.</dd>
 <dt>Refine <small>Optional</small></dt><dd>Use the model your trial already requires. If you have no reason to fit another model, skip this step.</dd>
 <dt>Evaluate</dt><dd>Check that both analyses answer the same question. Compare estimates and intervals against a difference that would matter to patients.</dd>
@@ -125,7 +127,7 @@
 <h2>Two clinics, 78 patients each</h2>
 <p>The <a href="https://doi.org/10.1371/journal.pmed.1004112">Healthy Options trial</a> in Tanzania asked whether fewer women scored 9 or more on the PHQ-9 depression questionnaire at nine months. The trial did not establish a reduction on that primary outcome.</p>
 <p>Here we follow the CARE paper’s analysis of an <strong>additional outcome</strong> in 633 patients across 16 clinics. How much did the average PHQ-9 score differ between groups? A negative difference favours the intervention.</p>
-<p>The two largest clinics contributed 78 patients each. Yet one accounted for <strong>25.2%</strong> of the variation used to estimate the treatment coefficient and the other for <strong>9.4%</strong>. The paper calls this share <em>partial leverage</em>. Follow those two clinics through the analysis.</p>
+<p>The 0.15 in the opening illustration was hypothetical. Here we can check the actual clinics. The two largest clinics each contributed <strong>78 patients</strong>. Yet one accounted for <strong>25.2%</strong> of the variation used to estimate the treatment coefficient and the other for <strong>9.4%</strong>. The paper calls this share <em>partial leverage</em>. Partial leverage tells you how much a clinic could matter. Leave it out to see how far the estimate actually moves.</p>
 <div class="tabs" id="steps" aria-label="CARE steps" role="group"></div>
 <div id="walk"><div id="stage"></div><div class="row" id="navline"><button id="back">Back</button><span class="small" id="position"></span><button id="next" class="primary">Next</button></div>
 </div><details><summary>Inspect the 16 clinics and the source of the numbers</summary><p>Healthy Options, Tanzania. The nine-month analysis included 633 patients in 16 randomised clinics. Lower PHQ-9 scores indicate fewer symptoms. The contrast is intervention minus control. Clinic numbers are identifiers from the film.</p><div class="wide"><table><thead><tr><th>Clinic</th><th>Arm</th><th>Patients</th><th>Partial leverage</th><th>Estimate if omitted</th></tr></thead><tbody id="rows"></tbody></table></div><p>See <a href="https://doi.org/10.1002/sim.70610">CARE, case study IV, Tables 10 and 11</a>. The paper reports summary diagnostics. Clinic rows come from the film’s underlying illustration. Selecting a clinic recalls a stored estimate. No patient records are loaded or models fitted here. <a href="https://doi.org/10.1371/journal.pmed.1004112">Original trial</a></p></details>
@@ -145,7 +147,7 @@
 <div class="wide" tabindex="0"><table><caption>Table 10 &nbsp; / &nbsp; PHQ-9 at nine months</caption>
 <thead><tr><th>Statistic</th><th>Observations</th><th>Leverage</th><th>Partial leverage</th><th>Cluster-out effect</th></tr></thead><tbody><tr><th scope="row">Min</th><td>9.00</td><td>0.139</td><td>0.003</td><td>−1.379</td></tr><tr><th scope="row">Q1</th><td>16.00</td><td>0.235</td><td>0.014</td><td>−1.177</td></tr><tr><th scope="row">Median</th><td>36.00</td><td>0.472</td><td>0.029</td><td>−1.078</td></tr><tr><th scope="row">Mean</th><td>39.56</td><td>0.500</td><td>0.062</td><td>−1.074</td></tr><tr><th scope="row">Q3</th><td>65.00</td><td>0.771</td><td>0.091</td><td>−1.043</td></tr><tr><th scope="row">Max</th><td>78.00</td><td>0.899</td><td>0.252</td><td>−0.655</td></tr><tr><th scope="row">CoV</th><td>0.635</td><td>0.557</td><td>1.118</td><td>0.175</td></tr></tbody></table></div>
 <p class="small">Source: <a href="#source">Alexeev &amp; Morton (2026), Table 10</a>. Each column is summarised independently. The maximum values need not belong to the same clinic.</p>
-<p><strong>Read across the CoV row.</strong> The coefficient of variation is 0.635 for clinic size and 1.118 for partial leverage. The information for the treatment comparison is more unevenly distributed than patient numbers suggest.</p>
+<p><strong>Read across the CoV row.</strong> In the <a href="#problem">opening figure</a> we measured the spread of clinic sizes. Here we can also measure the spread of partial leverage. Its CoV is 1.118, compared with 0.635 for clinic size. The treatment comparison is more concentrated in a few clinics than patient counts suggest. Check how far the estimate moves when each clinic is omitted.</p>
 <dl class="steps">
 <dt>Observations</dt><dd>Count the records used in the fit at each clinic. Compare those counts with recruitment and retention.</dd>
 <dt>Leverage</dt><dd>Sum the individual hat values within a clinic. This measures how much the clinic contributes to fitting the whole linear model.</dd>
@@ -404,14 +406,15 @@ display &quot;CARE complete&quot;
 <div class="k">Evidence &nbsp; / &nbsp; Figures 3–6</div>
 <h2>How often would we find an effect when there is none?</h2>
 <p>The paper simulated trials in which the true treatment effect was zero. A well-calibrated test at the 5% level should declare a difference about <strong>once in 20 trials</strong>. Too often, and we claim effects that are absent. Too rarely, and the test is conservative.</p>
-<p>Keep the treatment model fixed and change how you estimate uncertainty. Compare the usual cluster-robust method (CV1) with the cluster jackknife (CV3), which leaves out one clinic at a time.</p>
+<p>The opening example showed how much clinic sizes can vary. Here the paper asks what that variation means for inference. The simulations fixed the <strong>ICC at 0.15</strong> after accounting for the covariates. Each panel averages 30 patients per clinic.</p>
+<p>Pick a clinic count. Move the slider to change how unevenly patients are distributed, keeping the total fixed. The slider sets <math><mi>γ</mi></math>, a number the researchers used to generate clinic sizes. The CoV describes the resulting spread. A setting of 6 does not mean a CoV of 6. Does the false-positive rate stay near 5%?</p>
 <figure class="plot" id="simulations" aria-label="False-positive rates in Figures 3 to 6">
 <div class="simtop"><div class="options" role="group" aria-label="Number of clinics"><span class="k">Clinics</span><button data-g="8" aria-pressed="true">8</button><button data-g="14" aria-pressed="false">14</button><button data-g="24" aria-pressed="false">24</button><button data-g="40" aria-pressed="false">40</button></div>
 <label><input type="checkbox" id="simFit"> Fit vertical scale</label></div>
 <div id="simLive" class="simLive" hidden>
 <div class="simgrid">
 <div class="graph">
-<div class="simhead">False-positive rate <span>5% target</span></div>
+<div class="simhead">False-positive rate <span>5% target · ICC 0.15</span></div>
 <svg id="simPlot" role="img" aria-labelledby="simTitle simDesc"></svg>
 <div class="simaxis"><span>Equal sizes</span><span><span class="axis-prefix">Clinic size </span>imbalance (<math aria-label="gamma"><mi>γ</mi></math>)</span><span>More uneven</span></div>
 </div>
@@ -427,6 +430,7 @@ display &quot;CARE complete&quot;
 <figcaption>Figures 3–6 from <a href="#source">Alexeev &amp; Morton (2026)</a>, redrawn from the saved results. Each point represents 100,000 simulated trials. Move across the plot or use the slider to inspect each setting.</figcaption>
 </figure>
 
+<p><strong>What did the fixed ICC miss?</strong> With eight clinics, the conventional cluster-robust method (CV1) gave about 92 false positives per 1,000 trials with equal clinic sizes and 343 at the most uneven setting shown. For the cluster jackknife (CV3), the corresponding figures were 41 and 65. The target was 50.</p>
 <h3>Which method stayed close to 5%?</h3>
 <p>Each cell gives the average absolute distance from 5% across the imbalance settings, in percentage points. <strong>Smaller is better.</strong> An error of one point could mean a 4% or a 6% false-positive rate.</p>
 <div class="wide"><table class="numbers">
@@ -443,7 +447,7 @@ display &quot;CARE complete&quot;
 <p class="small">Columns give the number of clinics. Bold marks the closest method in each column. The green row shows the cluster jackknife (CV3).</p>
 <p><strong>CV3 was the only one of these six methods to finish first or second at all four clinic counts.</strong> It came closest at 14 and 24 clinics. Mancl–DeRouen (MD) edged it out at 8 and 40. That consistency is why CARE starts with CV3 when you cannot predict the shape of the trial you will recruit.</p>
 <details><summary>What exactly did the simulations compare?</summary>
-<p>Each panel uses an identity-link generalised estimating equation (GEE) with working independence. Half the clinics received treatment. The average size was 30 patients, the intracluster correlation was 0.15, and the model included eight binary covariates. The total within each panel was fixed as imbalance increased from <math><mi>γ</mi><mo>=</mo><mn>0</mn></math> to 6.</p>
+<p>Each panel fits an identity-link generalised estimating equation (GEE) with working independence. This describes how the model fits the data. The simulated outcomes within each clinic are still correlated. These panels do not test the exchangeable GEE used in the Tanzania comparison. Half the clinics received treatment. The average size was 30 patients, the intracluster correlation was 0.15, and the model included eight binary covariates. The total within each panel was fixed as imbalance increased from <math><mi>γ</mi><mo>=</mo><mn>0</mn></math> to 6.</p>
 <p>CV1 is a conventional cluster-robust variance estimator. MD, FG, KC and MBN denote corrections by Mancl and DeRouen, Fay and Graubard, Kauermann and Carroll, and Morel and colleagues. CV3 uses the cluster jackknife. The original plots label it CV3*. Their shaded area marks rates up to the nominal level (NL).</p>
 <p>All fits in this comparison converged. The paper separately examines failed fits with exchangeable GEE and with targeted maximum likelihood estimation (Figures 2 and 7). A procedure failing to produce an estimate is a different problem from a test rejecting too often. The table above includes the six corrections compared at all four cluster counts.</p>
 <p>These simulations assess false positives under the settings studied. They cannot establish which method is most powerful or guarantee 5% in your particular design.</p></details>

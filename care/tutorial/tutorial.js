@@ -77,17 +77,17 @@ function drawSizes(){
   Q('#sizeCV').value=cv
   const msg=(sizes[0]===sizes[19]?'50':sizes[0]+' to '+sizes[19])+' patients per clinic'
   Q('#sizes').textContent=msg
-  Q('#imbalance').setAttribute('aria-valuetext',msg+'. Mean 50. Coefficient of variation '+cv)
+  Q('#imbalance').setAttribute('aria-valuetext',msg+'. Mean 50. Assumed ICC 0.15. Coefficient of variation '+cv)
   const svg=Q('#distribution')
-  svg.setAttribute('aria-label','Patients per clinic, smallest to largest. '+sizes.join(', '))
-  let bars='<title>1,000 patients in 20 clinics. Mean 50. CoV '+cv+'. '+msg+'</title><rect width="740" height="216" fill="white"/>'
+  svg.setAttribute('aria-label','Assumed ICC 0.15. Patients per clinic, smallest to largest. '+sizes.join(', '))
+  let bars='<title>1,000 patients in 20 clinics. Mean 50. Assumed ICC 0.15. CoV '+cv+'. '+msg+'</title><rect width="740" height="216" fill="white"/>'
   for(let i=0;i<20;i++){
     let n=sizes[i],x=10+36*i
     bars+='<g><title>Clinic '+(i+1)+' · '+n+' patients</title><rect x="'+x+'" y="'+(200-n*1.12)+'" width="26" height="'+n*1.12+'" fill="'+(n===50?'#58736c':'#087263')+'"/><text x="'+(x+13)+'" y="'+(191-n*1.12)+'" font-size="16" text-anchor="middle" font-family="Arial,sans-serif" stroke="white" stroke-width="3" paint-order="stroke" fill="#1a322d">'+n+'</text></g>'
   }
   bars+='<path d="M4 200H732" stroke="#9aafa9"/><path d="M4 144H732" stroke="white" stroke-width="3" stroke-dasharray="6 4"/><path d="M4 144H732" stroke="#1e3a31" stroke-dasharray="6 4" stroke-width="1.3"/>'
   svg.innerHTML=bars;svg.append(...svg.querySelectorAll("text"))
-  Q('#save').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML)
+  Q('#save').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML.replace('760 232','760 278').replace('</svg>','<rect x="-10" y="216" width="760" height="46" fill="white"/><text x="370" y="245" fill="#192522" text-anchor="middle" font-family="Arial,sans-serif" font-size="18">1,000 patients · 20 clinics · Mean 50 · Assumed ICC 0.15 · Clinic size CoV '+cv+'</text></svg>'))
 }
 Q('#imbalance').oninput=drawSizes
 Q('#balanced').onclick=()=>{Q('#imbalance').value=0;drawSizes()}
@@ -121,7 +121,7 @@ function paint(){
  const text=(x,y,str,c='var(--dim)',a='middle',size=12)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" font-size="'+size+'" fill="'+c+'">'+str+'</text>'
  const line=(a,b,c,d,stroke,width=1,pattern='none')=>'<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-dasharray="'+pattern+'"/>'
  svg.setAttribute('viewBox','0 0 '+w+' '+h)
- let out='<title id="simTitle">False-positive rates in '+group+' clinics</title><desc id="simDesc">At imbalance '+point+', '+keys.map(m=>name(m)+' '+pct(results[group][m][point])).join(', ')+'. The target is 5%.</desc>'
+ let out='<title id="simTitle">False-positive rates in '+group+' clinics, ICC 0.15</title><desc id="simDesc">At imbalance '+point+', '+keys.map(m=>name(m)+' '+pct(results[group][m][point])).join(', ')+'. The target is 5%.</desc>'
  out+='<rect width="'+w+'" height="'+h+'" fill="var(--canvas)"/>'
  for(let y=0;y<=limit+.00001;y+=5){
   out+=line(left,Y(y),right,Y(y),y===5?'var(--guide)':'var(--grid)',y===5?1.7:1,y===5?'5 4':'none')
@@ -208,7 +208,7 @@ Q('#vector').onclick=()=>{
  const {w,h}=bounds(),css=getComputedStyle(wrap),a=Q('#vector')
  const body=svg.innerHTML.replace(/var\((--[\w-]+)\)/g,(_,v)=>css.getPropertyValue(v).trim())
  const label=group+' clinics · '+name(method)+' '+pct(values[method][point])+' vs CV3 '+pct(values.cv3[point])+' · <tspan font-style="italic">γ</tspan> = '+point
- const vector='<svg xmlns="http://www.w3.org/2000/svg" width="840" height="'+(h+110)+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="var(--canvas)"/><g fill="var(--ink)"><text x="20" y="23" font-size="16">False-positive rate · '+label+'</text><text x="20" y="'+(h+60)+'" font-size="14">Clinic size imbalance (<tspan font-style="italic">γ</tspan>) increases from left to right. Target = 5%.</text><text x="20" y="'+(h+88)+'" font-size="13">Alexeev &amp; Morton (2026) · doi.org/10.1002/sim.70610</text></g><g transform="translate(20,32)">'+body+'</g>'+keys.map((m,i)=>'<text x="690" y="'+(80+i*30)+'" font-size="14" fill="'+colour(m)+'">'+name(m)+' '+pct(values[m][point])+'</text>').join('')+'</svg>'
+ const vector='<svg xmlns="http://www.w3.org/2000/svg" width="840" height="'+(h+110)+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="var(--canvas)"/><g fill="var(--ink)"><text x="20" y="23" font-size="16">False-positive rate · '+label+' · ICC 0.15</text><text x="20" y="'+(h+60)+'" font-size="14">Clinic size imbalance (<tspan font-style="italic">γ</tspan>) increases from left to right. Target = 5%.</text><text x="20" y="'+(h+88)+'" font-size="13">Alexeev &amp; Morton (2026) · doi.org/10.1002/sim.70610</text></g><g transform="translate(20,32)">'+body+'</g>'+keys.map((m,i)=>'<text x="690" y="'+(80+i*30)+'" font-size="14" fill="'+colour(m)+'">'+name(m)+' '+pct(values[m][point])+'</text>').join('')+'</svg>'
  a.download='CARE-'+group+'-clinics-gamma-'+point+'.svg'
  a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector.replace(/var\((--[\w-]+)\)/g,(_,v)=>css.getPropertyValue(v).trim()))
 }
