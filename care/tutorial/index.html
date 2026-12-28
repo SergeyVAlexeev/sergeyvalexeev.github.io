@@ -12,7 +12,13 @@
 <meta property="og:description" content="What changes when a few clinics recruit most of the patients? Explore the published simulations, work through a real trial and write CARE into your analysis plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="tutorial.css?v=26">
-<script src="tutorial.js?v=26" defer></script></head>
+<script src="tutorial.js?v=26" defer></script><style>
+.versions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:26px 0 15px;font:14px/1.4 system-ui}
+.versions a{display:grid;gap:3px;text-decoration:none;text-align:center;border:1px solid currentColor;padding:13px 2px;border-radius:5px}
+.versions a:hover,.versions a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.versions span{font-size:12px}
+@media(max-width:400px){.versions span{font-size:11px}.versions{font-size:13px}}
+</style></head>
 <body id="top"><a class="skip" href="#main">Skip to tutorial</a>
 <nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="../" id="film">Watch film <span>3:29</span></a></div></nav>
 <div class="layout">
@@ -536,5 +542,5 @@ Both continuous intervals and the risk difference interval include zero. Both ra
 <footer id="source"><div class="k">Sources and materials</div>
 <p>Alexeev S, Morton RL. <a href="https://doi.org/10.1002/sim.70610">Cluster Trials Inference With CARE</a>. <i>Statistics in Medicine</i>. 2026;45:e70610. <a href="https://zenodo.org/records/20563778">Open author postprint</a> · <a href="https://doi.org/10.5281/zenodo.16668954">Replication archive</a></p>
 <p>Figure 1 adapted for the interactive SAP diagram. Figures 3–6 redrawn from the published simulation results. The downloadable originals are cropped from the article. Table 14 abridged and expressed in percentage points. © 2026 The Authors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The trial walkthrough draws on Tables 10–11 and the <a href="../">companion film</a>.</p>
-<div class="row"><a href="/">← All research</a><a href="#top">Back to top ↑</a></div></footer>
+<div class="row"><a href="/">← All research</a><a href="#top">Back to top ↑</a></div><nav class="versions" aria-label="Compare CARE tutorials"><a href="/care/tutorial/" aria-current="page" style="background:var(--g,#006557);color:var(--paper,#fffefa)"><b>Tutorial 1</b><span>Original</span></a><a href="/care/tutorial-2/" ><b>Tutorial 2</b><span>Nine schools</span></a><a href="/care/tutorial-3/" ><b>Tutorial 3</b><span>Combined</span></a></nav></footer>
 </main></div></body></html>

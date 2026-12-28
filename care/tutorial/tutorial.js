@@ -173,7 +173,7 @@ function update(animate=false){
  Q('#explain').textContent=labels[method]+' ('+name(method)+') compared with the cluster jackknife (CV3). '+(Math.abs(a-.05)<Math.abs(b-.05)?name(method):'CV3')+' is closer to 5% at this setting.'
  Q('#count').textContent=group
  Q('#rates').innerHTML='<caption>False-positive rates by imbalance</caption><thead><tr><th scope="col"><math aria-label="gamma"><mi>γ</mi></math></th>'+keys.map(m=>'<th scope="col">'+name(m)+'</th>').join('')+'</tr></thead><tbody>'+d.cv1.map((v,i)=>'<tr class="'+(i===point?'tint':'')+'"><th scope="row">'+i+'</th>'+keys.map(m=>'<td>'+pct(d[m][i])+'</td>').join('')+'</tr>').join('')+'</tbody>'
- Q('#figlink').href='figure-'+fig+'.png'
+ Q('#figlink').href='/care/tutorial/figure-'+fig+'.png'
  Q('#figlink').textContent='Original Figure '+fig+' ↓'
  Q('#dataLink').download='CARE-figure-'+fig+'.csv'
  Q('#dataLink').href='data:text/csv;charset=utf-8,'+encodeURIComponent('clinics,gamma,method,rejection_proportion,replications\r\n'+keys.flatMap(m=>d[m].map((v,i)=>[group,i,name(m),v,100000].join(','))).join('\r\n'))
