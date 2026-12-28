@@ -11,8 +11,8 @@
 <meta property="og:url" content="https://www.alexeev.pw/care/tutorial/">
 <meta property="og:description" content="What changes when a few clinics recruit most of the patients? Explore the published simulations, work through a real trial and write CARE into your analysis plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="tutorial.css?v=22">
-<script src="tutorial.js?v=23" defer></script></head>
+<link rel="stylesheet" href="tutorial.css?v=24">
+<script src="tutorial.js?v=24" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to tutorial</a>
 <nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="../" id="film">Watch film <span>3:29</span></a></div></nav>
 <div class="layout">
@@ -36,17 +36,23 @@
 </header>
 <section id="problem">
 <h2>The same 1,000 patients, spread differently</h2>
-<p>You recruited exactly 1,000 patients. Does it matter which clinics they came from? Imagine you randomise 20 clinics. You plan for 50 patients per clinic. In practice, one clinic recruits five and another recruits 150. The total looks exactly right.</p>
+<p>You plan for 20 clinics to recruit 50 patients each. In practice, one clinic recruits five and another recruits 150. You still have <strong>1,000 patients, 20 clinics and an average of 50 patients per clinic.</strong> All three numbers match the plan. What did they miss?</p>
 <figure class="demo">
-<div class="row"><span class="k">20 clinics &nbsp; / &nbsp; 1,000 patients</span><output id="sizes" for="imbalance">5 to 150 per clinic</output></div>
-<svg id="distribution" viewBox="0 0 740 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Patients per clinic"></svg>
-<div class="row small"><span>Each column is a clinic</span><span>Dashed line at 50</span></div>
+<dl class="recruitment">
+<div><dt>Patients</dt><dd>1,000</dd></div>
+<div><dt>Clinics</dt><dd>20</dd></div>
+<div><dt>Mean clinic size</dt><dd>50</dd></div>
+<div><dt>Coefficient of variation</dt><dd><output id="sizeCV" for="imbalance">0.85</output></dd></div>
+</dl>
+<svg id="distribution" viewBox="-10 -16 760 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Patients per clinic"></svg>
+<div class="row small"><span id="sizes">5 to 150 patients per clinic</span><span>Dashed line = mean (50)</span></div>
 <label class="sr" for="imbalance">Change the spread of clinic sizes</label>
 <div class="slider"><button id="balanced">As planned</button><input id="imbalance" type="range" value="100" min="0" max="100"><button id="uneven">As recruited</button></div>
-<figcaption>Move the slider to redistribute the same patients. This illustration is separate from the simulations below. <a id="save" download="clinic-sizes.svg">Save figure</a></figcaption>
+<figcaption>Each bar is one clinic. Move the slider to see what the average hides. The coefficient of variation (CoV) is the sample standard deviation divided by the mean. It rises from 0 for equal clinics to 0.85 as recruited. <a id="save" download="clinic-sizes.svg">Save figure</a></figcaption>
 </figure>
+<p><strong>That’s why CARE starts with Clarify.</strong> Look at the spread of clinic sizes, even when the total and the average match your plan.</p>
 <p>People attending one clinic share staff, routines and local conditions. If a particularly effective nurse works in the largest clinic, many patients may improve together. Everyone at that clinic shares one treatment assignment. <strong>There were 20 randomised units, even though you measured 1,000 outcomes.</strong></p>
-<p>More patients still help. But recruiting another 50 at one clinic gives you different information from recruiting another independent clinic. When a few clinics carry much of the comparison, the way you calculate uncertainty can change what you conclude.</p>
+<p>More patients can improve precision. But another 50 patients at an existing clinic still share one treatment assignment. Adding a clinic gives you another randomised unit. When a few clinics carry much of the comparison, the way you calculate uncertainty can change what you conclude.</p>
 <details><summary>Why the planned correlation may tell you too little</summary>
 <p>Two patients seeing the same nurse might have more in common than two patients attending different shifts. A single intracluster correlation can be useful for planning. It cannot tell you whether the patients who determine most of the treatment comparison share that correlation. Check the actual clinic sizes, missing outcomes and influence before interpreting the interval.</p></details>
 </section>
@@ -513,7 +519,7 @@ Compare like targets on a common scale with clinical thresholds. Distinguish cha
 Both continuous intervals and the risk difference interval include zero. Both ratio intervals include one. The exchangeable GEE interval is narrower. Neither result establishes absence of benefit. For CV3 and partial leverage see MacKinnon, Nielsen &amp; Webb (2023), doi:10.1177/1536867X231212433.
 </pre></details></section>
 <footer id="source"><div class="k">Sources and materials</div>
-<p>Alexeev S, Morton RL. <a href="https://doi.org/10.1002/sim.70610">Cluster Trials Inference With CARE</a>. <i>Statistics in Medicine</i>. 2026;45:e70610. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13288263/">Open full text</a> · <a href="https://doi.org/10.5281/zenodo.16668954">Replication archive</a></p>
+<p>Alexeev S, Morton RL. <a href="https://doi.org/10.1002/sim.70610">Cluster Trials Inference With CARE</a>. <i>Statistics in Medicine</i>. 2026;45:e70610. <a href="https://zenodo.org/records/20563778">Open author postprint</a> · <a href="https://doi.org/10.5281/zenodo.16668954">Replication archive</a></p>
 <p>Figure 1 adapted for the interactive SAP diagram. Figures 3–6 redrawn from the published simulation results. The downloadable originals are cropped from the article. Table 14 abridged and expressed in percentage points. © 2026 The Authors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The trial walkthrough draws on Tables 10–11 and the <a href="../">companion film</a>.</p>
 <div class="row"><a href="/">← All research</a><a href="#top">Back to top ↑</a></div></footer>
 </main></div></body></html>

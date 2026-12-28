@@ -71,12 +71,16 @@ function drawSizes(){
   const missing=1000-sizes.reduce((s,n)=>s+n,0)
   const order=raw.map((n,i)=>i).sort((a,b)=>raw[b]%100-raw[a]%100 || b-a)
   for(const i of order.slice(0,missing))sizes[i]++
-  const msg=sizes[0]===sizes[19]?'50 per clinic':sizes[0]+' to '+sizes[19]+' per clinic'
+  const mean=sizes.reduce((sum,n)=>sum+n,0)/sizes.length
+  const sd=Math.sqrt(sizes.reduce((sum,n)=>sum+(n-mean)**2,0)/(sizes.length-1))
+  const cv=(sd/mean).toFixed(2)
+  Q('#sizeCV').value=cv
+  const msg=(sizes[0]===sizes[19]?'50':sizes[0]+' to '+sizes[19])+' patients per clinic'
   Q('#sizes').textContent=msg
-  Q('#imbalance').setAttribute('aria-valuetext',msg)
+  Q('#imbalance').setAttribute('aria-valuetext',msg+'. Mean 50. Coefficient of variation '+cv)
   const svg=Q('#distribution')
   svg.setAttribute('aria-label','Patients per clinic, smallest to largest. '+sizes.join(', '))
-  let bars='<title>1,000 patients in 20 clinics. '+msg+'</title><rect width="740" height="216" fill="white"/>'
+  let bars='<title>1,000 patients in 20 clinics. Mean 50. CoV '+cv+'. '+msg+'</title><rect width="740" height="216" fill="white"/>'
   for(let i=0;i<20;i++){
     let n=sizes[i],x=10+36*i
     bars+='<g><title>Clinic '+(i+1)+' · '+n+' patients</title><rect x="'+x+'" y="'+(200-n*1.12)+'" width="26" height="'+n*1.12+'" fill="'+(n===50?'#58736c':'#087263')+'"/><text x="'+(x+13)+'" y="'+(191-n*1.12)+'" font-size="16" text-anchor="middle" font-family="Arial,sans-serif" stroke="white" stroke-width="3" paint-order="stroke" fill="#1a322d">'+n+'</text></g>'
