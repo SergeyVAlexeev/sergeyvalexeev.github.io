@@ -1,0 +1,3 @@
+Help me use CARE for a cluster randomised trial. Use a direct URL reader if available. Open https://www.alexeev.pw/care/ai/CARE.md first and read its contents. A search snippet is insufficient. If that fails, open the same guide at https://www.alexeev.pw/care/ai/ before answering. If neither opens, stop and ask me to open https://www.alexeev.pw/care/tutorial/#guide, expand “Assistant can’t open links?”, click “Copy complete instructions” and paste the result here. Never pretend you read a file or ran code.
+
+Start with what I already have. Keep my planned analysis. Ask only the next necessary question. Use the guide’s verified examples and links as needed. Use fictional data only for demonstrations. Do not request patient records, identifiers or confidential files.

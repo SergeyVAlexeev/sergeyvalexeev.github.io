@@ -28,11 +28,11 @@ function render(){
 let a=data[pick]
 tabs.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===step))
 let title=['Which clinics carry the most weight?','Leave one clinic out','Where does the extra precision come from?','How would you report this outcome?'][step]
-let lead=['Choose a clinic. Compare the last two circles, then switch from patient counts to the share of weight each clinic carries in estimating the treatment effect.','Start with the fitted generalised linear model. Omit the selected clinic or choose another circle. Then put it back. Watch the estimated difference in depression scores move.','A more precise estimate could be useful. Could you justify assuming the same correlation for every pair of patients within any one clinic?','Compare the dots first, then the intervals. Negative values favour treatment. Both analyses use the same 633 patients.'][step]
+let lead=['Choose a clinic. Compare the last two circles, then switch from patient counts to each clinic’s potential influence on the treatment estimate.','Start with the fitted generalised linear model. Omit the selected clinic or choose another circle. Then put it back. Watch the estimated difference in depression scores move.','A more precise estimate could be useful. Could you justify assuming the same correlation for every pair of patients within any one clinic?','Compare the dots first, then the intervals. Negative values favour treatment. Both analyses use the same 633 patients.'][step]
 let left=step<2?clinics():chart(step===3||extra)
 let side='<div class="k">Clinic '+a.c+' · '+arm(a)+'</div>'
 if(step===0){
-left+='<div class="buttons"><button id="toggle">'+(weights?'Show patient counts':'Show treatment weights')+'</button><button id="twin">Compare 78-patient clinics</button></div>'
+left+='<div class="buttons"><button id="toggle">'+(weights?'Show patient counts':'Show treatment partial leverage')+'</button><button id="twin">Compare 78-patient clinics</button></div>'
 side+='<div class="figure">'+a.n+' patients</div><div class="row">Partial leverage <strong>'+pct(a)+'</strong></div><p>Clinics 1 and 7 each contributed 78 patients at follow-up, yet their shares are 25.2% and 9.4%. Size alone cannot tell you how much a clinic matters.</p><p class="small">Compare the two clinics with 78 patients. Then check what happens when each is omitted.</p>'
 }else if(step===1){
 left+=scale()+'<div class="buttons"><button id="toggle" class="primary">'+(omit?'Restore clinic '+a.c:'Omit clinic '+a.c)+'</button><button id="twin">Compare 78-patient clinics</button></div>'
@@ -41,7 +41,7 @@ side+='<div class="figure">'+fmt(omit?a.loo:-1.079)+' points</div><div class="k"
 left+='<div class="buttons"><button class="primary" id="toggle">'+(extra?'Show Apply alone':'Add exchangeable GEE')+'</button></div>'
 side='<div class="k">Optional step</div><h3>'+(extra?'Two choices changed':'Start with Apply')+'</h3><p>'+(extra?'The GEE uses one working correlation for every pair within any clinic. That can change clinic weights. The variance estimator also changes from CV3 to CV1, so we cannot tell how much each change contributed.':'The GLM interval includes both improvement and a small worsening. Add the exchangeable GEE refitted in the CARE paper to compare the two intervals.')+'</p><p class="small">Unequal clinic sizes alone do not disprove exchangeability. With just 16 clinics, how reliable is the narrower interval?</p>'
 }else{
-side='<div class="k">Table 11 · nine months</div><h3>Same direction, different certainty</h3><p>Only the GEE interval excludes zero. With 16 clinics and concentrated influence, the paper gives greater weight to the wider CV3 interval.</p><details><summary>See suggested wording</summary><blockquote>“For the additional continuous outcome, mean PHQ-9 scores were about one point lower with intervention. The estimated differences were −1.079 points (95% CI −2.579 to 0.421) with Apply and −1.022 (−1.879 to −0.165) with GEE. Only the GEE interval excluded zero.”</blockquote></details>'
+side='<div class="k">PHQ-9 · nine months</div><h3>Same direction, different certainty</h3><p>Only the GEE interval excludes zero. With 16 clinics and concentrated influence, the paper gives greater weight to the wider CV3 interval.</p><details><summary>See suggested wording</summary><blockquote>“For the additional continuous outcome, mean PHQ-9 scores were about one point lower with intervention. The estimated differences were −1.079 points (95% CI −2.579 to 0.421) with Apply and −1.022 (−1.879 to −0.165) with GEE. Only the GEE interval excluded zero.”</blockquote></details>'
 }
 Q('#stage').innerHTML='<h3>'+title+'</h3><p>'+lead+'</p><div class="split"><div>'+left+'</div><div class="side" aria-live="polite">'+side+'</div></div>'
 Q('#back').disabled=step===0;Q('#back').style.visibility=step?'visible':'hidden'
@@ -59,7 +59,25 @@ else if(step===0)weights=!weights;else if(step===1)omit=!omit;else extra=!extra
 render();Q(sel).focus({preventScroll:true})}
 Q('#back').onclick=()=>go(step-1)
 Q('#next').onclick=()=>{if(step===3){location.hash='diagnostics'}else go(step+1)}
-Q('#copy').onclick=async()=>{let p=Q('#prompt');try{await navigator.clipboard.writeText(p.innerText);Q('#notice').textContent='Copied.'}catch{let r=document.createRange();r.selectNodeContents(p);let s=getSelection();s.removeAllRanges();s.addRange(r);Q('#notice').textContent='Text selected. Use Copy.'}}
+async function copyCARE(full){
+ const value=full?Q('#full-instructions').content.textContent:Q('#prompt').textContent;
+ const box=Q('#manual-copy'), notice=Q('#notice'), button=Q(full?'#copy-full':'#copy');
+ box.hidden=true;
+ try{
+  await navigator.clipboard.writeText(value);
+  notice.textContent=full?'Complete instructions copied. Paste into your assistant.':'Prompt copied. Paste into your assistant.';
+  const label=full?'Copy complete instructions':'Copy CARE instructions';
+  button.textContent='Copied ✓';setTimeout(()=>button.textContent=label,2400);
+ }catch{
+  box.hidden=false;box.value=value;box.focus();box.select();
+  notice.textContent='Clipboard unavailable. Use Copy on the selected text below.';
+ }
+}
+Q('#copy').onclick=()=>copyCARE(false);
+Q('#copy-full').onclick=()=>copyCARE(true);
+function showSchoolRows(){if(location.hash==='#school-rows')Q('#school-rows').open=true}
+window.addEventListener('hashchange',showSchoolRows);showSchoolRows();
+
 render()
 
 // The slider redistributes a fixed illustrative cohort. It never fits a model.
