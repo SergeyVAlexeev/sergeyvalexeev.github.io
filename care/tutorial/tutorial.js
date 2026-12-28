@@ -71,23 +71,19 @@ function drawSizes(){
   const missing=1000-sizes.reduce((s,n)=>s+n,0)
   const order=raw.map((n,i)=>i).sort((a,b)=>raw[b]%100-raw[a]%100 || b-a)
   for(const i of order.slice(0,missing))sizes[i]++
-  const mean=sizes.reduce((sum,n)=>sum+n,0)/sizes.length
-  const sd=Math.sqrt(sizes.reduce((sum,n)=>sum+(n-mean)**2,0)/(sizes.length-1))
-  const cv=(sd/mean).toFixed(2)
-  Q('#sizeCV').value=cv
   const msg=(sizes[0]===sizes[19]?'50':sizes[0]+' to '+sizes[19])+' patients per clinic'
   Q('#sizes').textContent=msg
-  Q('#imbalance').setAttribute('aria-valuetext',msg+'. Mean 50. Assumed ICC 0.15. Coefficient of variation '+cv)
+  Q('#imbalance').setAttribute('aria-valuetext',msg+'. Mean 50. Assumed ICC 0.15.')
   const svg=Q('#distribution')
   svg.setAttribute('aria-label','Assumed ICC 0.15. Patients per clinic, smallest to largest. '+sizes.join(', '))
-  let bars='<title>1,000 patients in 20 clinics. Mean 50. Assumed ICC 0.15. CoV '+cv+'. '+msg+'</title><rect width="740" height="216" fill="white"/>'
+  let bars='<title>1,000 patients in 20 clinics. Mean 50. Assumed ICC 0.15. '+msg+'</title><rect width="740" height="216" fill="white"/>'
   for(let i=0;i<20;i++){
     let n=sizes[i],x=10+36*i
     bars+='<g><title>Clinic '+(i+1)+' · '+n+' patients</title><rect x="'+x+'" y="'+(200-n*1.12)+'" width="26" height="'+n*1.12+'" fill="'+(n===50?'#58736c':'#087263')+'"/><text x="'+(x+13)+'" y="'+(191-n*1.12)+'" font-size="16" text-anchor="middle" font-family="Arial,sans-serif" stroke="white" stroke-width="3" paint-order="stroke" fill="#1a322d">'+n+'</text></g>'
   }
   bars+='<path d="M4 200H732" stroke="#9aafa9"/><path d="M4 144H732" stroke="white" stroke-width="3" stroke-dasharray="6 4"/><path d="M4 144H732" stroke="#1e3a31" stroke-dasharray="6 4" stroke-width="1.3"/>'
   svg.innerHTML=bars;svg.append(...svg.querySelectorAll("text"))
-  Q('#save').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML.replace('760 232','760 278').replace('</svg>','<rect x="-10" y="216" width="760" height="46" fill="white"/><text x="370" y="245" fill="#192522" text-anchor="middle" font-family="Arial,sans-serif" font-size="18">1,000 patients · 20 clinics · Mean 50 · Assumed ICC 0.15 · Clinic size CoV '+cv+'</text></svg>'))
+  Q('#save').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML.replace('760 232','760 278').replace('</svg>','<rect x="-10" y="216" width="760" height="46" fill="white"/><text x="370" y="245" fill="#192522" text-anchor="middle" font-family="Arial,sans-serif" font-size="18">1,000 patients · 20 clinics · Mean 50 · Assumed ICC 0.15</text></svg>'))
 }
 Q('#imbalance').oninput=drawSizes
 Q('#balanced').onclick=()=>{Q('#imbalance').value=0;drawSizes()}
@@ -161,7 +157,7 @@ function update(animate=false){
  const d=results[group],fig=3+Object.keys(results).indexOf(String(group))
  slider.value=point
  Q('#gammaNumber').textContent=point
- slider.setAttribute('aria-valuetext',point===0?'0, equal sizes':point===6?'6, most uneven':point+' of 6')
+ slider.setAttribute('aria-valuetext',point===0?'0, equal sizes':point===6?'6, most uneven in this panel':point+' of 6')
  wrap.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.g)===group))
  keys.forEach(m=>{
   let cell=Q('#value-'+m)
@@ -173,7 +169,7 @@ function update(animate=false){
  })
  const a=d[method][point],b=d.cv3[point]
  const stat=(k,v,c)=>'<span style="color:'+c+'"><small>'+k+'</small><b>'+v+'</b></span>'
- Q('#meaning').innerHTML='<div>False positives per 1,000 trials<small>'+group+' clinics · '+(point===0?'equal sizes':point===6?'most uneven sizes':'imbalance <math><mi>γ</mi><mo>=</mo><mn>'+point+'</mn></math>')+' · rounded</small></div>'+stat(name(method),cases(a),colour(method))+stat('CV3',cases(b),colour('cv3'))+stat('Target',50,'var(--ink)')
+ Q('#meaning').innerHTML='<div>False positives per 1,000 trials<small>'+group+' clinics · '+(point===0?'equal sizes':point===6?'γ = 6 · most uneven in this panel':'imbalance <math><mi>γ</mi><mo>=</mo><mn>'+point+'</mn></math>')+' · rounded</small></div>'+stat(name(method),cases(a),colour(method))+stat('CV3',cases(b),colour('cv3'))+stat('Target',50,'var(--ink)')
  Q('#explain').textContent=labels[method]+' ('+name(method)+') compared with the cluster jackknife (CV3). '+(Math.abs(a-.05)<Math.abs(b-.05)?name(method):'CV3')+' is closer to 5% at this setting.'
  Q('#count').textContent=group
  Q('#rates').innerHTML='<caption>False-positive rates by imbalance</caption><thead><tr><th scope="col"><math aria-label="gamma"><mi>γ</mi></math></th>'+keys.map(m=>'<th scope="col">'+name(m)+'</th>').join('')+'</tr></thead><tbody>'+d.cv1.map((v,i)=>'<tr class="'+(i===point?'tint':'')+'"><th scope="row">'+i+'</th>'+keys.map(m=>'<td>'+pct(d[m][i])+'</td>').join('')+'</tr>').join('')+'</tbody>'
@@ -333,4 +329,40 @@ function filter(){
 search.oninput=filter
 filter()
 
+})()
+
+// Read clinic summaries directly from the published table displayed on this page.
+;(()=>{
+ const table=document.querySelector('#diagnostics table')
+ const rows=Array.from(table.tBodies[0].rows)
+ const info=[
+ ['Clinic size','How many patients contributed?','Count the patients included in each clinic. Compare those counts with recruitment and follow-up.','patients'],
+ ['Leverage','Which clinics shape the fitted model?','Add up the individual leverage values within each clinic. A larger total means that clinic contributes more to fitting the model as a whole.','leverage'],
+ ['Partial leverage','Which clinics carry the treatment comparison?','After accounting for the other predictors, one clinic supplies 25.2% of the variation used to estimate the treatment coefficient. The median share is 2.9%. Compare the estimates with each clinic omitted to check actual influence.','share'],
+ ['Leave-one-out','Does one clinic change the answer?','With all clinics the estimate is −1.079 points. Leave out one clinic at a time. Every estimate still favours treatment, but the size of the apparent benefit changes. Use the range when the mean is near zero.','PHQ-9 points']
+ ]
+ const keys=Q('.profileKeys')
+ const read=(r,i)=>rows[r].cells[i+1].textContent
+ const num=s=>Number(s.replace('−','-'))
+ const cov=info.map((_,i)=>num(read(6,i)))
+ keys.innerHTML=info.map(([label],i)=>'<button data-diagnostic="'+i+'" aria-controls="profileRead"><span>'+label+'</span><span class="profileTrack" aria-hidden="true"><i style="width:'+100*cov[i]/Math.max(...cov)+'%"></i></span><b>'+read(6,i)+'</b></button>').join('')
+ function profile(i){
+  const [label,title,why,unit]=info[i]
+  for(const b of keys.children)b.setAttribute('aria-pressed',Number(b.dataset.diagnostic)===i)
+  const values=[0,1,2,4,5].map(j=>num(read(j,i)))
+  const pos=x=>100*(x-values[0])/(values[4]-values[0])
+  const fmt=x=>i===0?String(x):i===2?(x*100).toFixed(1)+'%':x.toFixed(3).replace('-','−')
+  Q('#profileRead').innerHTML='<h3>'+title+'</h3><div class="small">'+label+' · '+(i===2?'share of treatment variation':unit)+'</div><div class="profileRange" aria-hidden="true"><i style="left:'+pos(values[1])+'%;right:'+(100-pos(values[3]))+'%"></i><b style="left:'+pos(values[2])+'%"></b></div><div class="profileValues">'+values.map((x,j)=>'<span>'+['Min','Q1','Median','Q3','Max'][j]+'<strong>'+fmt(x)+'</strong></span>').join('')+'</div><p>'+why+'</p><div class="small">The band spans the middle 50%. The vertical line marks the median.</div>'
+ }
+ keys.onclick=e=>{const b=e.target.closest('button');if(b)profile(Number(b.dataset.diagnostic))}
+ profile(0);Q('#clinicProfile').hidden=false
+ // Table 13, observed clinic sizes only. No interpolation.
+ const saved={0:[30,30,'0.000'],2:[9,79,'0.617'],4:[2,124,'1.104'],8:[1,215,'1.374']}
+ function spread(g){
+  const [lo,hi,c]=saved[g]
+  document.querySelectorAll('[data-spread]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.spread)===g))
+  Q('#spreadRead').innerHTML='<div class="profileValues">'+[['Smallest',lo],['Largest',hi],['CoV',c]].map(([l,x])=>'<span>'+l+'<strong>'+x+'</strong></span>').join('')+'</div><div class="profileRange spreadRange" aria-hidden="true"><i style="left:'+100*lo/220+'%;right:'+(100-100*hi/220)+'%"></i><b style="left:'+100*30/220+'%"></b></div><div class="small">Range in patients per clinic · fixed scale from 0 to 220 · line at the planned average of 30</div>'
+ }
+ document.querySelectorAll('[data-spread]').forEach(b=>b.onclick=()=>spread(Number(b.dataset.spread)))
+ spread(2);Q('#spreadDemo').hidden=false
 })()

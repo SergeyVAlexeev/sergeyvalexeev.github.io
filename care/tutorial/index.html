@@ -11,8 +11,8 @@
 <meta property="og:url" content="https://www.alexeev.pw/care/tutorial/">
 <meta property="og:description" content="What changes when a few clinics recruit most of the patients? Explore the published simulations, work through a real trial and write CARE into your analysis plan.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="tutorial.css?v=25">
-<script src="tutorial.js?v=25" defer></script></head>
+<link rel="stylesheet" href="tutorial.css?v=26">
+<script src="tutorial.js?v=26" defer></script></head>
 <body id="top"><a class="skip" href="#main">Skip to tutorial</a>
 <nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="../" id="film">Watch film <span>3:29</span></a></div></nav>
 <div class="layout">
@@ -22,7 +22,7 @@
 <a href="#protocol">The four steps</a>
 <a href="#sap">Using CARE in a trial</a>
 <a href="#example">A trial in Tanzania</a>
-<a href="#diagnostics">Diagnostic tables</a>
+<a href="#diagnostics">Clarify by clinic</a>
 <a href="#code">Implement CARE</a>
 <a href="#evidence">Simulation evidence</a>
 <a href="#scope">Practitioner FAQ</a>
@@ -44,15 +44,14 @@
 <div><dt>Clinics</dt><dd>20</dd></div>
 <div><dt>Mean clinic size</dt><dd>50</dd></div>
 <div><dt>Assumed ICC</dt><dd>0.15</dd></div>
-<div><dt>Coefficient of variation</dt><dd><output id="sizeCV" for="imbalance">0.85</output></dd></div>
 </dl>
 <svg id="distribution" viewBox="-10 -16 760 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Patients per clinic"></svg>
 <div class="row small"><span id="sizes">5 to 150 patients per clinic</span><span>Dashed line = mean (50)</span></div>
 <label class="sr" for="imbalance">Change the spread of clinic sizes</label>
 <div class="slider"><button id="balanced">As planned</button><input id="imbalance" type="range" value="100" min="0" max="100"><button id="uneven">As recruited</button></div>
-<figcaption>Each bar is one clinic. The coefficient of variation (CoV) measures the spread of clinic sizes. Divide their sample standard deviation by their mean. When every clinic recruits 50, the CoV is zero. <a id="save" download="clinic-sizes.svg">Save figure</a></figcaption>
+<figcaption>Each bar is one clinic. Move the slider. What changes while the four numbers above stay fixed? <a id="save" download="clinic-sizes.svg">Save figure</a></figcaption>
 </figure>
-<p><strong>Same mean, same assumed ICC, different recruitment.</strong> The ICC describes how outcomes within a clinic are related. It tells you nothing about which clinics recruited most patients. And even two clinics of the same size can carry very different weight in your result.</p>
+<p><strong>All four numbers stay the same.</strong> Yet the clinics look very different. How can you tell whether a few of them drive your result? That’s the first step of CARE, <a href="#diagnostics">Clarify</a>.</p>
 <p>People attending one clinic share staff, routines and local conditions. If a particularly effective nurse works in the largest clinic, many patients may improve together. Everyone at that clinic shares one treatment assignment. <strong>There were 20 randomised units, even though you measured 1,000 outcomes.</strong></p>
 <p>More patients can improve precision. But another 50 patients at an existing clinic still share one treatment assignment. Adding a clinic gives you another randomised unit. When a few clinics carry much of the comparison, the way you calculate uncertainty can change what you conclude.</p>
 <details><summary>Do I need to estimate the ICC to run Apply?</summary>
@@ -62,7 +61,7 @@
 <h2>One diagnostic table. One reference analysis.</h2>
 <p>Suppose your team already used generalised estimating equations (GEE) for a parallel cluster trial. That analysis stays primary and fills the Refine step. You only need two new outputs.</p>
 <dl class="steps">
-<dt>Clarify</dt><dd>Run <code>summclust</code> for a clinic table. Compare numbers recruited and analysed by clinic and arm. Could missing outcomes change the answer? Which clinics carry the most weight in the linear comparison? Then leave each clinic out in turn. How far does your estimate move?</dd>
+<dt>Clarify</dt><dd>Run <code>summclust</code> for a <a href="#diagnostics">table of four clinic diagnostics</a>. Compare numbers recruited and analysed by clinic and arm. Could missing outcomes change the answer? Which clinics carry the most weight in the linear comparison? Then leave each clinic out in turn. How far does your estimate move?</dd>
 <dt>Apply</dt><dd>Keep the planned covariates. Fit a linear model for a difference or a log-link Poisson model for a ratio. Use the cluster jackknife (CV3) for uncertainty.</dd>
 <dt>Refine <small>Optional</small></dt><dd>Use the model your trial already requires. If you have no reason to fit another model, skip this step.</dd>
 <dt>Evaluate</dt><dd>Check that both analyses answer the same question. Compare estimates and intervals against a difference that would matter to patients.</dd>
@@ -141,18 +140,30 @@
 <p>Partial leverage measures how much of the variation used to estimate the treatment coefficient comes from each clinic, after accounting for the other predictors. In a linear model, regress the treatment indicator on those predictors. Sum the squared residuals in each clinic and divide by the total across all clinics.</p>
 <p>This tells you where the information for that coefficient is concentrated. The change when you omit a clinic also depends on its outcomes. A large share alone cannot tell you which way the estimate will move.</p></details>
 </section>
-<section id="diagnostics"><div class="k">Clarify &nbsp; / &nbsp; Healthy Options</div>
-<h2>What should the trial report show?</h2>
-<p>Start with one row per clinic. If you need a compact table, summarise each column across clinics. Here is how the paper reports the 16 clinics you just explored.</p>
+<section id="diagnostics"><div class="k">Clarify &nbsp; / &nbsp; 16 clinics in Tanzania</div>
+<h2>Which clinics drive the result?</h2>
+<p>Start with one row per clinic. Read down each of the four columns to see how much clinics differ. The <strong>coefficient of variation (CoV)</strong> measures spread relative to the average. For example, if every clinic recruits 50 people, the CoV of clinic size is zero.</p>
+<figure id="clinicProfile" aria-label="Clinic diagnostics from Healthy Options" hidden>
+<div class="row small"><span>Choose a diagnostic</span><strong>CoV</strong></div>
+<div class="profileKeys" role="group" aria-label="Clinic diagnostic"></div>
+<div id="profileRead" aria-live="polite" aria-atomic="true"></div>
+<figcaption>Healthy Options · Nine-month PHQ-9 scores · Table 10. The bars compare CoVs on one scale. The selected range uses the diagnostic’s own units.</figcaption>
+</figure>
+<p><strong>Look beyond headcounts.</strong> Clinic size has a CoV of 0.635. For partial leverage it’s 1.118. A few clinics account for more of the treatment comparison than their patient counts suggest. Check the leave-one-out estimates to see how much each clinic actually changes the result.</p>
+<details><summary>See the full diagnostic table and how to report it</summary>
+<p>Report one row per clinic or summarise each column across clinics as shown here.</p>
 <div class="wide" tabindex="0"><table><caption>Table 10 &nbsp; / &nbsp; PHQ-9 at nine months</caption>
 <thead><tr><th>Statistic</th><th>Observations</th><th>Leverage</th><th>Partial leverage</th><th>Cluster-out effect</th></tr></thead><tbody><tr><th scope="row">Min</th><td>9.00</td><td>0.139</td><td>0.003</td><td>−1.379</td></tr><tr><th scope="row">Q1</th><td>16.00</td><td>0.235</td><td>0.014</td><td>−1.177</td></tr><tr><th scope="row">Median</th><td>36.00</td><td>0.472</td><td>0.029</td><td>−1.078</td></tr><tr><th scope="row">Mean</th><td>39.56</td><td>0.500</td><td>0.062</td><td>−1.074</td></tr><tr><th scope="row">Q3</th><td>65.00</td><td>0.771</td><td>0.091</td><td>−1.043</td></tr><tr><th scope="row">Max</th><td>78.00</td><td>0.899</td><td>0.252</td><td>−0.655</td></tr><tr><th scope="row">CoV</th><td>0.635</td><td>0.557</td><td>1.118</td><td>0.175</td></tr></tbody></table></div>
 <p class="small">Source: <a href="#source">Alexeev &amp; Morton (2026), Table 10</a>. Each column is summarised independently. The maximum values need not belong to the same clinic.</p>
-<p><strong>Read across the CoV row.</strong> In the <a href="#problem">opening figure</a> we measured the spread of clinic sizes. Here we can also measure the spread of partial leverage. Its CoV is 1.118, compared with 0.635 for clinic size. The treatment comparison is more concentrated in a few clinics than patient counts suggest. Check how far the estimate moves when each clinic is omitted.</p>
-<dl class="steps">
-<dt>Observations</dt><dd>Count the records used in the fit at each clinic. Compare those counts with recruitment and retention.</dd>
-<dt>Leverage</dt><dd>Sum the individual hat values within a clinic. This measures how much the clinic contributes to fitting the whole linear model.</dd>
-<dt>Partial leverage</dt><dd>Isolate the treatment coefficient. A share of 0.252 means one clinic accounts for 25.2% of the residual variation in treatment.</dd>
-<dt>Cluster-out effect</dt><dd>Refit without the clinic. Compare the resulting estimate with the full estimate of −1.079. The range from −1.379 to −0.655 shows how much the answer can move.</dd></dl>
+<p>For each column, divide the sample standard deviation by the absolute value of the mean. The CoV is undefined if the mean is zero. For leave-one-out estimates, also report the range and the estimate with all clinics included. If the average is near zero or the estimates cross zero, the CoV can mislead. Read the estimates directly.</p></details>
+<figure id="spreadDemo" aria-label="Simulated clinic size variation" hidden>
+<div class="k">Simulation &nbsp; / &nbsp; Clinic size only</div>
+<h3>What if recruitment gets more uneven?</h3>
+<p>In this simulation, the planned average was 30 patients per clinic. Choose an imbalance setting to see the range among clinics that contributed patients.</p>
+<div class="options choose" role="group" aria-label="Simulated imbalance setting"><span>Imbalance (γ)</span><button data-spread="0">0</button><button data-spread="2">2</button><button data-spread="4">4</button><button data-spread="8">8</button></div>
+<div id="spreadRead" aria-live="polite" aria-atomic="true"></div>
+<figcaption>Clinic sizes reported in Table 13. The setting γ controls how clinic sizes are generated. The CoV measures the resulting spread. The false-positive charts later in the tutorial show settings up to γ = 6.</figcaption>
+</figure>
 <p><a href="#practiceTables">Switch between clinic rows and summaries in the practice example ↓</a></p></section>
 <section id="code"><div class="k">Implement CARE &nbsp; / &nbsp; Fictional data</div>
 <h2>Run CARE in R or Stata</h2>

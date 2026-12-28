@@ -39,14 +39,12 @@ header .small{margin:0}
 figure{margin:23px 0 26px;background:#fff;border-block:1px solid var(--r);padding:19px 20px}
 svg,img{display:block;width:100%;height:auto}
 figcaption{margin-top:16px}
-.recruitment{display:grid;grid-template-columns:1fr .8fr 1.25fr 1.1fr 1.65fr;gap:4px;margin:0 0 12px;font-variant-numeric:tabular-nums}
+.recruitment{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 12px;font-variant-numeric:tabular-nums}
 .recruitment div{display:flex;flex-direction:column;justify-content:space-between;padding:9px 6px;text-align:center}
 .recruitment :is(dt,dd){border:0;padding:0;letter-spacing:normal}
 .recruitment dt{font:500 14px/1.25 var(--s);color:var(--dim)}
 .recruitment dd{font:600 26px/1.15 var(--s);margin:5px 0 0}
-.recruitment div:last-child{background:var(--pale);border-radius:5px}
-.recruitment div:last-child :is(dt,dd){color:var(--g)}
-@media(max-width:620px){.recruitment{grid-template-columns:repeat(6,minmax(0,1fr))}.recruitment div{grid-column:span 2;padding:7px 2px}.recruitment div:nth-child(n+4){grid-column:span 3}.demo #distribution>text{display:none;font-size:32px;stroke-width:5px}
+@media(max-width:620px){.recruitment{grid-template-columns:repeat(2,minmax(0,1fr))}.recruitment div{padding:7px 2px}.demo #distribution>text{display:none;font-size:32px;stroke-width:5px}
 .demo #distribution>text:is(:first-of-type,:nth-of-type(5n)){display:block}
 .recruitment dt{font-size:13px}.recruitment dd{font-size:22px}}
 .demo output{font-weight:600;font-variant-numeric:tabular-nums}
@@ -295,3 +293,20 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif;f
 #code .snippet{margin:6px 0 15px;padding:13px 15px;border-left:2px solid var(--g);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:540px){.sapLine{grid-template-columns:1fr;gap:3px;padding:10px;font-size:15px}}
 #example > details + details{margin-top:0}
+
+.profileKeys{display:grid;gap:4px;margin:8px 0 18px}
+.profileKeys button{display:grid;grid-template-columns:9em 1fr 3.6em;align-items:center;gap:12px;text-align:left;border-color:transparent;padding:10px 6px;font-variant-numeric:tabular-nums}
+.profileKeys button b{text-align:right}
+.profileKeys button[aria-pressed=true]{background:var(--pale);color:var(--g);border-color:var(--g)}
+.profileTrack,.profileRange{display:block;position:relative;background:var(--r);height:7px;border-radius:4px}
+.profileTrack i,.profileRange i{background:var(--g);display:block;height:100%;border-radius:4px}
+.profileRange{margin:22px 3px 17px;height:2px}
+.profileRange i,.profileRange b{position:absolute;top:-6px;height:14px}
+.profileRange b{background:var(--ink);width:3px;top:-10px;height:22px;outline:1px solid var(--paper)}
+.profileValues{display:flex;justify-content:space-between;font:13px/1.5 var(--s);color:var(--dim);font-variant-numeric:tabular-nums;text-align:center}
+.profileValues strong{display:block;font-size:17px;color:var(--ink)}
+.profileValues span:first-child{text-align:left}.profileValues span:last-child{text-align:right}
+#spreadDemo h3,#profileRead h3{margin:12px 0}#profileRead p{margin:14px 0 8px}
+#spreadDemo .options{flex-wrap:wrap}
+#spreadRead strong{font-size:21px}
+@media(max-width:520px){.profileKeys button{font-size:13px;gap:6px;grid-template-columns:8em 1fr 3.4em}.profileValues strong{font-size:14px}.profileValues{font-size:12px}#spreadRead strong{font-size:18px}#spreadDemo .options span{width:100%}}
