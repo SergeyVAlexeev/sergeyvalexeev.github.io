@@ -104,6 +104,16 @@
   line-height: 1.2;
 }
 
+.sidenav .care-divider{
+  margin: 3px 10px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 901px){
+  .sidenav .care-divider + a{ gap: 2px; padding-inline: 7px; }
+}
+
 .sidenav a:hover{
   color: var(--fg);
   border-color: var(--link);
@@ -185,6 +195,7 @@ body.nav-open{
   .wrap{ max-width: var(--max); margin: 0 auto; }
 
  .sidenav{
+  overflow-y: auto;
   position: fixed;
   top: 0;
   left: 0;
@@ -708,6 +719,8 @@ body.chat-open #chat-fab{
     <a href="#fiction">Fiction <span>↵</span></a>
     <a href="#collaboration">Collaboration <span>↵</span></a>
     <a href="https://www.dropbox.com/scl/fi/1b33dtlr9qb46nlhngh1k/SA-CV-online.pdf?rlkey=nzrekmm323hpfp80eykkcoy9q&dl=0" target="_blank" rel="noopener">CV <span>↗</span></a>
+    <hr class="care-divider" aria-hidden="true">
+    <a href="/care/tutorial/">CARE tutorial <span aria-hidden="true">↗</span></a>
   </nav>
 
   <div class="wrap">
@@ -1231,6 +1244,18 @@ across the 20th century.
   <h2>Digital projects</h2>
 
   <ul class="publist">
+    <li>
+      <span class="pub-title">
+        CARE — Interactive cluster trial tutorial
+        <span class="abs">Explore how differences between clusters can affect trial conclusions. Work through a real clinical trial, experiment with interactive simulations and apply CARE using ready-to-run R and Stata code.</span>
+      </span>
+      <div class="pub-links">
+        <a href="/care/tutorial/">Interactive tutorial</a>
+        · <a href="/care/">Film</a>
+        · <a href="https://doi.org/10.1002/sim.70610" target="_blank" rel="noopener">Paper</a>
+      </div>
+    </li>
+
     <li>
       <a class="pub-title" href="https://tinytownsatlas.github.io/" target="_blank" rel="noopener">
         Tiny Towns Atlas
