@@ -28,7 +28,7 @@ h1{font-size:clamp(38px,5vw,59px);line-height:1.02;margin:12px 0 16px;max-width:
 .lead{max-width:810px;font-size:clamp(17px,1.5vw,19px)}
 .byline,.notes,.refs,#citation-text,[role=status]{font-size:15px;color:var(--dim)}
 .byline{margin-top:12px}
-.frame{position:relative;background:#0a0a0b;color-scheme:dark}
+.frame{position:relative;background:#131a19;color-scheme:dark}
 video{width:100%;height:auto;aspect-ratio:16/9;display:block}
 #play-film{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;width:clamp(56px,8vw,82px);aspect-ratio:1;background:#006557;color:white;display:grid;place-items:center;padding-left:10px}
 #play-film:hover{background:#004239}
