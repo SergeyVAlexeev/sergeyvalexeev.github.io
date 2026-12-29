@@ -14,304 +14,321 @@ Did the new treatment improve
 symptoms of depression?
 
 4
-00:00:09.719 --> 00:00:12.566
-Nine months later, patients
-in the treatment group
+00:00:09.719 --> 00:00:11.112
+At nine months,
 
 5
-00:00:12.566 --> 00:00:16.226
-scored about one point lower
-on a depression scale.
+00:00:11.112 --> 00:00:13.612
+the researchers found about
+a one-point improvement
 
 6
-00:00:16.226 --> 00:00:18.556
-The result was
-statistically significant.
+00:00:13.612 --> 00:00:16.532
+in average depression scores.
 
 7
-00:00:19.076 --> 00:00:22.036
+00:00:16.532 --> 00:00:20.432
+In their analysis, the difference
+was statistically significant.
+
+8
+00:00:20.676 --> 00:00:23.636
 Now imagine you're
 writing the trial report.
 
-8
-00:00:22.036 --> 00:00:24.950
+9
+00:00:23.636 --> 00:00:26.550
 How confident are you
 that the difference is real?
 
-9
-00:00:25.736 --> 00:00:28.317
+10
+00:00:27.336 --> 00:00:29.917
 Here's what makes
 that question difficult.
 
-10
-00:00:28.317 --> 00:00:31.437
+11
+00:00:29.917 --> 00:00:33.037
 The trial assigned whole
 clinics to treatment.
 
-11
-00:00:31.437 --> 00:00:33.637
+12
+00:00:33.037 --> 00:00:35.237
 Patients in the same
 clinic share staff,
 
-12
-00:00:33.637 --> 00:00:35.547
+13
+00:00:35.237 --> 00:00:37.147
 routines, and local circumstances.
 
-13
-00:00:36.247 --> 00:00:39.987
+14
+00:00:37.847 --> 00:00:41.587
 So when you see 633 observations,
 
-14
-00:00:39.987 --> 00:00:43.317
+15
+00:00:41.587 --> 00:00:44.917
 you have to ask how much independent
 information they contain.
 
-15
-00:00:43.980 --> 00:00:46.178
+16
+00:00:45.580 --> 00:00:47.778
 That's where CARE comes in.
 
-16
-00:00:46.178 --> 00:00:48.585
+17
+00:00:47.778 --> 00:00:50.185
 Clarify. Apply.
 
-17
-00:00:48.585 --> 00:00:51.288
+18
+00:00:50.185 --> 00:00:52.888
 Refine, if needed. Evaluate.
 
-18
-00:00:51.550 --> 00:00:53.989
+19
+00:00:53.150 --> 00:00:55.589
 First, clarify.
 
-19
-00:00:53.989 --> 00:00:55.559
+20
+00:00:55.589 --> 00:00:57.159
 In a pragmatic trial,
 
-20
-00:00:55.559 --> 00:00:58.360
+21
+00:00:57.159 --> 00:00:59.960
 how closely did recruitment match
 what you simulated?
 
-21
-00:00:58.624 --> 00:01:01.558
+22
+00:01:00.224 --> 00:01:03.158
 Count the patients in each clinic.
 
-22
-00:01:01.558 --> 00:01:03.458
+23
+00:01:03.158 --> 00:01:05.058
 The smallest had 9.
 
-23
-00:01:03.458 --> 00:01:06.184
+24
+00:01:05.058 --> 00:01:07.784
 The two largest had 78 each.
 
-24
-00:01:08.316 --> 00:01:10.310
+25
+00:01:09.916 --> 00:01:11.910
 Then ask a different question.
 
-25
-00:01:10.310 --> 00:01:12.370
+26
+00:01:11.910 --> 00:01:13.970
 How much weight does each clinic carry
 
-26
-00:01:12.370 --> 00:01:14.254
+27
+00:01:13.970 --> 00:01:15.854
 in estimating the treatment effect?
 
-27
-00:01:14.750 --> 00:01:17.245
+28
+00:01:16.350 --> 00:01:18.845
 Same number of patients.
 
-28
-00:01:17.245 --> 00:01:20.572
+29
+00:01:18.845 --> 00:01:22.172
 Yet one clinic carries about
 a quarter of the weight.
 
-29
-00:01:20.572 --> 00:01:22.601
+30
+00:01:22.172 --> 00:01:24.201
 The other, less than a tenth.
 
-30
-00:01:23.372 --> 00:01:26.147
+31
+00:01:24.972 --> 00:01:27.760
 Step two. Apply.
 
-31
-00:01:26.147 --> 00:01:28.426
-Fit a generalised linear model.
-
 32
-00:01:28.426 --> 00:01:31.462
+00:01:27.760 --> 00:01:29.360
+Fit a generalised linear model
+
+33
+00:01:29.360 --> 00:01:31.580
+with an identity or log link.
+
+34
+00:01:31.580 --> 00:01:34.615
 Then check how much the estimate
 depends on each clinic.
 
-33
-00:01:31.714 --> 00:01:34.485
+35
+00:01:34.881 --> 00:01:37.652
 Watch what happens when
 we leave one clinic out,
 
-34
-00:01:34.485 --> 00:01:37.345
+36
+00:01:37.652 --> 00:01:40.512
 and estimate the effect again.
 
-35
-00:01:37.345 --> 00:01:40.115
+37
+00:01:40.512 --> 00:01:43.282
 Put it back. Leave out the next one.
 
-36
-00:01:40.613 --> 00:01:43.568
+38
+00:01:43.780 --> 00:01:46.735
 Repeat this for all 16 clinics.
 
-37
-00:01:43.568 --> 00:01:46.617
+39
+00:01:46.735 --> 00:01:49.784
 The cluster jackknife uses
 the spread of those estimates
 
-38
-00:01:46.617 --> 00:01:48.932
+40
+00:01:49.784 --> 00:01:52.099
 to calculate the standard error.
 
-39
-00:01:52.400 --> 00:01:56.600
+41
+00:01:55.567 --> 00:01:59.767
 Our estimate is a little over one
 point in favour of treatment.
 
-40
-00:01:56.600 --> 00:01:58.760
+42
+00:01:59.767 --> 00:02:01.927
 But look at the interval.
 
-41
-00:01:58.760 --> 00:02:00.530
+43
+00:02:01.927 --> 00:02:03.697
 It extends past zero.
 
-42
-00:02:00.990 --> 00:02:04.986
+44
+00:02:04.157 --> 00:02:08.153
 The interval includes both improvement
 and a small worsening.
 
-43
-00:02:04.986 --> 00:02:06.545
+45
+00:02:08.153 --> 00:02:09.712
 But clinical trials are expensive.
 
-44
-00:02:06.545 --> 00:02:09.174
+46
+00:02:09.712 --> 00:02:12.341
 And we've already collected the data.
 
-45
-00:02:09.420 --> 00:02:11.534
+47
+00:02:12.587 --> 00:02:15.108
 Can we learn more from them?
 
-46
-00:02:11.534 --> 00:02:14.564
+48
+00:02:15.108 --> 00:02:18.048
 Perhaps, if we're prepared to make
 additional assumptions.
 
-47
-00:02:14.564 --> 00:02:16.769
+49
+00:02:18.048 --> 00:02:20.588
 That's the idea behind Refine.
 
-48
-00:02:17.028 --> 00:02:18.943
-9 patients here.
-
-49
-00:02:18.943 --> 00:02:20.642
-78 there.
-
 50
-00:02:20.642 --> 00:02:22.820
-The model assumes
-the same correlation
+00:02:20.588 --> 00:02:23.811
+Here, you can choose any model
+you can justify.
 
 51
-00:02:22.820 --> 00:02:25.817
-for every pair of patients
-within every clinic.
+00:02:24.061 --> 00:02:26.467
+In this trial,
+the researchers assumed
 
 52
-00:02:26.072 --> 00:02:29.976
+00:02:26.467 --> 00:02:29.087
+the same correlation
+for every pair of patients
+
+53
+00:02:29.087 --> 00:02:30.692
+within each clinic.
+
+54
+00:02:30.939 --> 00:02:34.843
 Here we also change how we
 calculate the standard error.
 
-53
-00:02:29.976 --> 00:02:33.406
+55
+00:02:34.843 --> 00:02:38.273
 Together, those choices give
 us a much narrower interval.
 
-54
-00:02:34.476 --> 00:02:37.896
+56
+00:02:39.343 --> 00:02:42.763
 Now evaluate the two
 results side by side.
 
-55
-00:02:37.896 --> 00:02:39.716
+57
+00:02:42.763 --> 00:02:44.583
 Look first at the dots.
 
-56
-00:02:39.716 --> 00:02:42.806
+58
+00:02:44.583 --> 00:02:47.673
 Both analyses put the improvement
 at about one point.
 
-57
-00:02:43.186 --> 00:02:45.083
+59
+00:02:48.053 --> 00:02:49.950
 Now look at the lines.
 
-58
-00:02:45.083 --> 00:02:48.223
+60
+00:02:49.950 --> 00:02:53.090
 Only the narrower
 interval rules out zero.
 
-59
-00:02:48.223 --> 00:02:50.493
+61
+00:02:53.090 --> 00:02:55.360
 What justifies that extra precision?
 
-60
-00:02:51.073 --> 00:02:53.705
+62
+00:02:55.940 --> 00:02:58.572
 Leave out one of the largest clinics,
 
-61
-00:02:53.705 --> 00:02:55.968
+63
+00:02:58.572 --> 00:03:00.835
 and the benefit looks bigger.
 
-62
-00:02:55.968 --> 00:02:58.626
+64
+00:03:00.835 --> 00:03:03.493
 Leave out the other,
 and it looks smaller.
 
-63
-00:03:00.337 --> 00:03:02.218
+65
+00:03:05.204 --> 00:03:07.085
 So here's what I'd write.
 
-64
-00:03:02.218 --> 00:03:06.098
+66
+00:03:07.085 --> 00:03:10.965
 Both analyses suggest a modest
 improvement in symptoms.
 
-65
-00:03:06.098 --> 00:03:07.730
+67
+00:03:10.965 --> 00:03:12.597
 The evidence for that improvement
 
-66
-00:03:07.730 --> 00:03:09.928
+68
+00:03:12.597 --> 00:03:14.795
 is sensitive to the
 method of analysis.
 
-67
-00:03:11.176 --> 00:03:12.670
+69
+00:03:16.043 --> 00:03:17.350
 The trial you actually run
 
-68
-00:03:12.670 --> 00:03:15.790
+70
+00:03:17.350 --> 00:03:20.610
 can look very different
 from the trial you simulated.
 
-69
-00:03:15.790 --> 00:03:18.850
+71
+00:03:20.610 --> 00:03:23.270
 And unless you check,
 you may never know.
 
-70
-00:03:18.850 --> 00:03:21.590
-Build CARE into your
+72
+00:03:23.270 --> 00:03:25.970
+You can build CARE into your
 statistical analysis plan,
 
-71
-00:03:21.590 --> 00:03:24.075
-especially in pragmatic
-cluster trials.
+73
+00:03:25.970 --> 00:03:29.650
+or use it alongside
+an existing analysis.
+
+74
+00:03:29.650 --> 00:03:31.310
+A small extra step,
+
+75
+00:03:31.310 --> 00:03:34.130
+especially valuable in
+pragmatic cluster trials.
