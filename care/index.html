@@ -6,7 +6,8 @@
 <title>Cluster Trials Inference With CARE | Research film | Alexeev &amp; Morton</title>
 <meta name="description" content="633 patients, 16 clinics and two estimates of almost the same effect. Which confidence interval would you put in the abstract? A short film for trial teams.">
 <meta name="author" content="Sergey Alexeev, Rachael L. Morton">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfcf8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131a19">
 <link rel="canonical" href="https://www.alexeev.pw/care/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="alexeev.pw">
@@ -30,21 +31,20 @@
 <meta name="citation_publication_date" content="2026">
 <meta name="citation_doi" content="10.1002/sim.70610">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=29">
 <script defer src="page.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
-<nav class="topline" aria-label="Site"><a class="home" href="/"><span aria-hidden="true">←</span>Sergey Alexeev</a><a href="tutorial/" class="eyebrow">Tutorial →</a></nav>
+<nav class="mast" aria-label="Site"><a class="home" href="/">← Sergey Alexeev</a><div><a href="https://doi.org/10.1002/sim.70610">Paper ↗</a><a href="tutorial/">Tutorial →</a></div></nav>
 <main id="main">
-<header class="hero">
-<h1 class="hero-title">Cluster Trials Inference With <em>CARE</em></h1>
-<div class="hero-bottom">
-<div><p class="byline">Sergey Alexeev &nbsp;·&nbsp; Rachael L. Morton</p>
-<p class="venue"><a href="https://doi.org/10.1002/sim.70610">Statistics in Medicine</a> &nbsp;·&nbsp; 2026</p></div>
-<p class="hook">Two analyses of the same trial find almost exactly the same effect. Only one rules out zero. What would you write in the abstract?</p>
-</div></header>
+<header>
+<p class="k">CARE · Research film <span>3:29 · English captions</span></p>
+<h1>How much can you trust your cluster trial results?</h1>
+<p class="lead">Two analyses of the same trial found about a one-point improvement in depression scores. Only one confidence interval excluded zero. With two quick checks, you can see how much each clinic influences the estimate and whether the analysis method changes your conclusion.</p>
+<p class="byline">Sergey Alexeev &amp; Rachael L. Morton · <i>Statistics in Medicine</i> · 2026</p>
+</header>
 <div class="frame">
 <video id="film" controls playsinline preload="none" poster="assets/poster.jpg" width="1920" height="1080" aria-label="Cluster Trials Inference With CARE, narrated film, 3 minutes 29 seconds">
 <source src="assets/film.mp4?v=15" type="video/mp4">
@@ -53,27 +53,25 @@
 </video>
 <button id="play-film" hidden aria-label="Play the film with sound"><svg width="25" height="28" viewBox="0 0 20 22" aria-hidden="true"><path d="M2 1L19 11L2 21Z" fill="currentColor"/></svg></button>
 </div>
-<div class="notes"><span>3:29 · English captions</span><a href="tutorial/">Interactive tutorial</a><a href="#transcript" data-open-details="transcript">Transcript</a><a href="#paper">Paper</a><a href="assets/film.mp4?v=15" download="CARE.mp4">Download MP4</a></div>
+<div class="notes"><a href="#transcript" data-open-details="transcript">Transcript</a><a href="assets/narration.srt?v=15" download="CARE_English.srt">Download captions (SRT)</a><a href="assets/film.mp4?v=15" download="CARE.mp4">Download MP4</a></div>
 <p id="playback-status" role="status"></p>
-<section aria-labelledby="steps"><p class="eyebrow">The practitioner’s guide</p><h2 id="steps">What to check before you report a result</h2>
-<p>In the Healthy Options trial in Tanzania, 16 clinics were randomly assigned to treatment or control. The nine-month analysis included 633 patients. Two clinics contributed 78 patients each. Would leaving either one out make the same difference?</p>
+<section class="next" aria-labelledby="try"><div><h2 id="try">Try CARE on your own trial</h2>
+<p>See what happens when you leave out one of the 16 clinics, then explore the simulations. You can do both in your browser without uploading data. For your own trial, start with the R or Stata examples or copy the AI instructions.</p></div>
+<a class="btn" href="tutorial/">Open interactive tutorial →</a></section>
+<section aria-labelledby="steps"><h2 id="steps">Jump to a chapter</h2>
 <div class="chapters">
-<a href="assets/film.mp4?v=15#t=43.98" data-start="43.98"><time datetime="PT43.98S">0:44</time><strong>Clarify</strong><small>Check clinic sizes and influence against what you expected at the design stage.</small></a>
-<a href="assets/film.mp4?v=15#t=83.372" data-start="83.372"><time datetime="PT83.372S">1:23</time><strong>Apply</strong><small>Leave out one clinic at a time. How much does the estimate move?</small></a>
-<a href="assets/film.mp4?v=15#t=129.42" data-start="129.42"><time datetime="PT129.42S">2:09</time><strong>Refine</strong><small>Would you assume the same correlation for every pair of patients within a clinic?</small></a>
-<a href="assets/film.mp4?v=15#t=154.476" data-start="154.476"><time datetime="PT154.476S">2:34</time><strong>Evaluate</strong><small>Plot both intervals on one scale. Can you justify the extra precision?</small></a>
+<a href="assets/film.mp4?v=15#t=43.98" data-start="43.98"><time datetime="PT43.98S">0:44</time><strong>Clarify</strong><small>Which clinics carry the most weight?</small></a>
+<a href="assets/film.mp4?v=15#t=83.372" data-start="83.372"><time datetime="PT83.372S">1:23</time><strong>Apply</strong><small>How much does the estimate move when you leave out one clinic?</small></a>
+<a href="assets/film.mp4?v=15#t=129.42" data-start="129.42"><time datetime="PT129.42S">2:09</time><strong>Refine</strong><small>What changes when you model the correlation and calculate uncertainty differently?</small></a>
+<a href="assets/film.mp4?v=15#t=154.476" data-start="154.476"><time datetime="PT154.476S">2:34</time><strong>Evaluate</strong><small>Can you justify the extra precision?</small></a>
 </div>
 </section>
-<section aria-labelledby="find"><p class="eyebrow">The comparison · Table 11</p><h2 id="find">How certain is a one-point improvement?</h2>
-<p>Lower depression scores indicate fewer symptoms. Both analyses favour treatment by about one point on the PHQ-9 scale. The wider interval also allows for a small worsening.</p>
-<table><caption>Difference in mean PHQ-9 score at nine months, treatment minus control</caption>
-<thead><tr><th scope="col">Analysis</th><th scope="col">Estimate</th><th scope="col">95% interval</th></tr></thead>
-<tbody><tr><th scope="row">Apply <small>GLM · CV3</small></th><td>−1.079</td><td>−2.579 to +0.421</td></tr>
-<tr><th scope="row">Refine <small>GEE · CV1</small></th><td>−1.022</td><td>−1.879 to −0.165</td></tr></tbody></table>
-<p>The second analysis changes both the assumed correlation within clinics and the way the standard error is calculated. What evidence justifies the narrower interval?</p>
-<div class="refs"><a href="tutorial/#example">Try leaving out a clinic →</a><a href="tutorial/#sap">Get the SAP template →</a></div>
-<blockquote>“Both analyses suggest a modest improvement in symptoms. The evidence for that improvement is sensitive to the method of analysis.”<footer>Suggested wording for the abstract</footer></blockquote>
-</section>
+<details id="find"><summary>See the estimates and 95% confidence intervals</summary>
+<div class="words"><p>In Tanzania’s Healthy Options trial, 633 women in 16 clinics contributed nine-month scores. This comparison uses mean depression scores (PHQ-9), a separate question from the trial’s primary outcome. Negative differences favour treatment.</p>
+<p><strong>Apply · GLM with CV3</strong><br>−1.079 points (−2.579 to +0.421)</p>
+<p><strong>Refine · GEE with CV1</strong><br>−1.022 points (−1.879 to −0.165)</p>
+<p>Both the assumed correlation within clinics and the standard error calculation changed. We cannot attribute the narrower interval to either change alone.</p>
+<p>Leaving out each clinic in turn shows how much it influences the estimate. A large shift alone is no reason to exclude a clinic. <a href="tutorial/#example">Explore the clinic comparison →</a></p></div></details>
 <details id="transcript"><summary>Read the film transcript</summary><div class="words"><h3>The trial</h3><p>Six hundred and thirty-three patients. Sixteen clinics. One question. Did the new treatment improve symptoms of depression?</p>
 <p>Nine months later, patients in the treatment group scored about one point lower on a depression scale. The result was statistically significant.</p>
 <p>Now imagine you&#x27;re writing the trial report. How confident are you that the difference is real?</p>
@@ -97,7 +95,7 @@
 <p>Leave out one of the largest clinics, and the benefit looks bigger. Leave out the other, and it looks smaller.</p>
 <p>So here&#x27;s what I&#x27;d write. Both analyses suggest a modest improvement in symptoms. The evidence for that improvement is sensitive to the method of analysis.</p>
 <h3>Your next trial</h3><p>The trial you actually run can look very different from the trial you simulated. And unless you check, you may never know. Build CARE into your statistical analysis plan, especially in pragmatic cluster trials.</p></div><a href="assets/narration.srt?v=15" download="CARE_English.srt">Download English captions (SRT)</a></details>
-<section id="paper"><p class="eyebrow">The paper</p><h2>Cluster Trials Inference With CARE</h2>
+<section id="paper"><h2>The paper</h2>
 <p id="citation-text">Alexeev S, Morton RL. Cluster Trials Inference With CARE. <i>Statistics in Medicine</i>. 2026. https://doi.org/10.1002/sim.70610</p>
 <div class="refs"><a href="https://doi.org/10.1002/sim.70610">Read the paper ↗</a><a href="https://www.researchgate.net/publication/376204429_Cluster_trials_inference_with_CARE">Post-print ↗</a><a href="https://doi.org/10.1371/journal.pmed.1004112">Original trial ↗</a><button id="copy-citation" hidden>Copy citation</button></div><p id="copy-status" role="status"></p>
 </section>
