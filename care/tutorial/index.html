@@ -424,7 +424,7 @@ display &quot;CARE complete&quot;
 <tr><th>Refine · GEE, CV1</th><td>−1.022</td><td>−1.879 to −0.165</td></tr></tbody></table>
 <p>Both estimates put the intervention group about one point lower. The CV3 interval includes both benefit and harm. Only the GEE interval excludes zero. The GEE uses a common within-clinic correlation as a working assumption. This can change clinic weights. Robust standard errors allow the actual correlations to differ, but with just 16 clinics the interval can still be unreliable. Both the working correlation and the variance estimator changed, so we cannot isolate the contribution of either change.</p>
 <p><strong>Suggested reporting language</strong></p>
-<blockquote>At nine months, mean PHQ-9 scores were about one point lower with the intervention. The estimated differences were −1.079 points (95% CI −2.579 to 0.421) with the CARE benchmark and −1.022 (95% CI −1.879 to −0.165) with GEE. Only the GEE interval excluded zero. The trial did not establish a reduction on the primary binary outcome.</blockquote>
+<blockquote>Among the 633 women with observed outcomes at nine months, mean PHQ-9 scores were about one point lower with the intervention. The estimated differences were −1.079 points (95% CI −2.579 to 0.421) with the CARE benchmark and −1.022 (95% CI −1.879 to −0.165) with GEE. Only the GEE interval excluded zero. The trial did not establish a reduction on the primary binary outcome.</blockquote>
 <p><a href="#nexttrial">Back to the request for your statistician ↑</a></p></details>
 <details><summary>How can clinics of the same size carry different weight?</summary>
 <p>Partial leverage measures how much of the variation used to estimate the treatment coefficient comes from each clinic, after accounting for the other predictors. In a linear model, regress the treatment indicator on those predictors. Sum the squared residuals in each clinic and divide by the total across all clinics.</p>
@@ -541,27 +541,73 @@ display &quot;CARE complete&quot;
 <p>Retain the prespecified analysis. Identify which effect it estimates and how it uses the data. Check whether the comparison changes the population, weighting or scale. Describe the working correlation, random effects or priors that could account for a difference. Give the reason for preferring one analysis when results disagree.</p></details>
 </section>
 <section id="guide"><div class="k">Optional · AI guide</div><h2>Use CARE with an AI assistant</h2>
-<p>Copy the instructions and paste them into an approved assistant. The essentials are included even if your assistant can’t open links. Choose the complete version if you want the scripts and fictional data in the same message.</p>
+<p>Click <strong>Copy CARE instructions</strong> and paste into a new chat with an approved assistant. It will ask where you are in the trial. You can work through the examples without opening links or downloading files.</p>
 <div class="buttons"><button class="primary" id="copy" type="button">Copy CARE instructions</button><button type="button" id="copy-full">Copy complete instructions</button></div>
 <p class="small">Keep patient records, identifiers and confidential material out of the chat. The practice data are fictional.</p>
-<details><summary>Preview the quick instructions</summary><p class="prompt" id="prompt">Help me use CARE for a cluster randomised trial. Use a direct URL reader if available. First read https://www.alexeev.pw/care/ai/CARE.md or https://www.alexeev.pw/care/ai/ and retrieve relevant files as needed. If blocked, say so briefly and continue from the quick guide below. Never imply you read files or ran code you did not. For unavailable details, ask for “Copy complete instructions” from https://www.alexeev.pw/care/tutorial/#guide. Never guess.
+<details><summary>Preview the instructions</summary><p class="prompt" id="prompt">Help me use CARE for a cluster randomised trial. Work from this self-contained guide by default. No browsing, downloads or uploads are needed. Do not look for other instructions. Do not ask for patient records, identifiers or confidential files. Use fictional data only for demonstrations. Leave real analysis to the trial team in its approved environment.
 
-If I gave no context, ask only “Are you planning a trial, checking an existing analysis, or trying the fictional example?” Then wait. Otherwise address my question directly. Ask only the next necessary question. Never request participant records or sensitive files. Use fictional data only. Keep real analysis with the trial statistician in an approved environment.
+Start here
+If I give no trial context, ask only “Are you planning a trial, checking an existing analysis, or trying the fictional example?” Then wait. The teaching cases below are not my trial. Accept brief or misspelled answers. Ask at most one necessary question at a time. Give practical answers in plain language and explain technical terms as needed.
 
-CARE quick guide
-Keep the planned primary analysis. Label additions made after seeing results as retrospective. For a finished trial, give me a short request I can send to my statistician for two checks.
-1. Clarify. Show each cluster’s size, leverage, treatment partial leverage and treatment estimate leaving it out. Investigate influential clusters and keep valid observations. Summarise safely if needed.
-2. Apply. Alongside the plan, fit an observed-data GLM with agreed design covariates and whole-cluster jackknife (CV3). Identity link for mean or risk differences. Log-link Poisson for risk ratios, or with log exposure offset for rates. Check every deletion and stop on failure.
-3. Refine when justified. A prespecified GEE or mixed model is sufficient reason. Retain it. Keep imputation assumptions explicit.
-4. Evaluate. Compare estimates and 95% intervals for the same outcome, time, sample, scale and weighting. Check patient versus cluster averages. Explain disagreement and the assumptions needed for stronger conclusions. A narrow interval alone is insufficient.
+If I say “existing”, give me a short request ready to send to the statistician, then ask what outcome and effect measure we are reporting. Keep the planned primary analysis. If checks were added after seeing results, label them retrospective. If I am planning, start with the clinical question and the unit randomised. Offer analysis-plan wording only if asked. If I want practice, offer a worked example from this message before asking about software.
 
-The examples require parallel two-arm independent clusters and one record per person. Do not apply them directly to stepped wedges, paired designs, repeated visits or survival outcomes. For stepped wedges map recruitment by sequence and period, then seek design-specific review of time, exposure and correlation.
+A request I can adapt
+“Please keep our planned analysis and add two checks. First, show how much each cluster contributes and what happens when you leave it out. Second, give an observed-data CARE estimate and 95% interval with the whole-cluster jackknife. Compare the two analyses for the same outcome, time, population, treatment contrast and design covariates. Explain any differences in weighting, missing data or precision, flag failed refits and tell us whether the clinical conclusion changes.”
 
-Fictional reference only, never trial evidence. The full scripts require practice.csv in a fresh folder. Commands from the verified pack, for use only when available:
+How CARE works (Alexeev and Morton, Statistics in Medicine, 2026)
+A cluster is a group randomised together, such as a school or clinic. Patients in one clinic can have related outcomes. Even when total recruitment, clinic count, average size and assumed intracluster correlation match the plan, a few clinics may drive the result.
+
+Clarify. Inspect the observed data. For each independent cluster request its size, leverage (potential influence on the whole linear fit), treatment partial leverage (share of variation in treatment after adjustment) and the estimate with that cluster omitted. Compare each refit with the full estimate. Large potential influence and a large actual change are different. Investigate coding, missingness, eligibility and recruitment. Keep valid observations. Show individual rows if safe or summarise each column with range, quartiles and standard deviation divided by the absolute mean where meaningful. Avoid that ratio near a zero mean. The maxima may refer to different clinics.
+
+Apply. On observed data use the agreed design covariates with a generalised linear model. Use an identity link for a continuous mean difference or binary risk difference. For a binary risk ratio use log-link Poisson. For a rate ratio include log exposure as an offset. Use CV3, the cluster jackknife, for uncertainty. Keep all records for the point estimate. Refit the same model once per whole cluster omitted. The variance is (G−1)/G times the sum of squared differences between those coefficients and the full coefficient, with G independent clusters. For ratios calculate on the log scale and exponentiate both interval limits. Inspect arm support, event counts, fitted risks in each binary fit, exposure, rank and convergence. Stop on a failed deletion. Never silently skip it. Linear leverage alone does not describe a Poisson refit.
+
+Refine. A prespecified generalised estimating equation (GEE) or mixed model is already a reason to refine. Keep it. Other reasons include important imprecision, missing-data assumptions or a justified efficiency gain. No extra model is required just to complete CARE.
+
+Evaluate. Does each participant count equally, or does each clinic? Partial leverage does not define the target. An exchangeable GEE uses a common working correlation and can change clinic weights. Robust errors still need care with few clusters. Compare estimates, intervals and clinically meaningful thresholds. A narrower interval alone cannot justify a stronger claim. If conclusions differ, report that prominently and explain which assumptions support the stronger conclusion. Checks may go in an appendix. An interval including no effect does not establish absence of benefit.
+
+Scope
+The practice scripts cover independent parallel two-arm clusters with one record per person. Do not directly adapt them to stepped wedges, paired or restricted allocation, repeated visits or survival outcomes. For stepped wedges map recruitment and missingness by sequence and period, then seek design-specific review of time effects, exposure duration and correlation. For missing outcomes, state what the observed analysis can support and what more requires assumptions.
+
+Published examples, separate from practice
+Nine schools, 716 observations including repeat measurements. The adjusted difference in change in mean fat-free mass was 0.860 kg (95% CI −0.241 to 1.961) with CV3 and 0.933 (0.042 to 1.824) with a mixed model. School 9 had the most partial leverage, but omitting school 6 moved the estimate further, to 0.543.
+In Tanzania, 633 observed women in 16 clinics contributed to a comparison of mean PHQ-9 scores at nine months. CV3 gave −1.079 points (−2.579 to 0.421), GEE −1.022 (−1.879 to −0.165). Only the latter interval excluded zero. The two methods changed more than one assumption. This additional outcome differs from the primary binary question of scoring at least 9, for which a reduction was not established.
+
+Fictional exercise. All numbers below are supplied reference values, never newly calculated results. There are 120 fictional participants in 12 clinics. Compare intervention with control at the same baseline score. Lower is favourable. Use t intervals with 11 degrees of freedom here. Do not generalise that choice automatically.
+model,estimate,se,lower,upper
+mean,-0.470402134,0.882025399,-2.411726949,1.470922680
+rd,-0.040578502,0.105777212,-0.273392577,0.192235572
+rr,0.903482557,0.275788773,0.492379523,1.657828348
+rate,0.683193277,0.237722303,0.404865349,1.152859968
+gee,-0.471888980,0.795564536,-2.222914719,1.279136758
+mean = mean difference, rd = risk difference, rr = risk ratio, rate = rate ratio. gee is the continuous exchangeable GEE with CV1. The other four fits use CV3. Ratio SEs are log scale. No binary GEE is supplied. The risk ratio of 0.903 suggests about 10% lower risk, with substantial benefit and harm both compatible with the interval. Leaving out control clinic 11 (15 people, 13.3% partial leverage) moves it to 1.140. Investigate the sensitivity and retain valid records.
+
+For teaching, explain from the above without needing any files. If asked how to run the verified practice pack, the commands in a fresh folder containing practice.csv and the corresponding script are:
 Rscript --vanilla CARE.R mean
 do CARE.do rr
-Either language accepts mean, rd, rr or rate. Models include arm and baseline, 12 clinics and t intervals with 11 degrees of freedom. The continuous comparison needs geepack and lmtest in R. Supplied expected results: mean CV3 −0.470 (−2.412 to 1.471), exchangeable GEE −0.472 (−2.223 to 1.279). Binary risk ratio 0.903 (0.492 to 1.658), omitting clinic 11 gives 1.140. No binary GEE is supplied. Label these expected, never newly computed. If I ask for files you cannot access, answer what this guide supports and identify what remains unchecked.</p></details>
-<details id="offline-guide"><summary>What’s in the complete version?</summary><p>Copy the full guide, FAQ, fictional dataset, R and Stata scripts and expected results in one message. No web access is needed to read them. Running the scripts still requires the relevant software.</p>
+Either accepts mean, rd, rr or rate. The continuous comparison needs geepack and lmtest in R. Only if the user wants the actual files, the tutorial’s Copy complete instructions button supplies the scripts, CSVs and FAQ as text.
+
+Verified short binary risk-ratio example for the extracted practice pack with the included summclust folder. Run in a fresh session. R also needs sandwich and lmtest.
+R
+source(&quot;summclust/summclust.R&quot;)
+d &lt;- read.csv(&quot;practice.csv&quot;)
+d &lt;- d[order(d$clinic), ]
+G &lt;- length(unique(d$clinic))
+cl &lt;- summclust(d, &quot;event&quot;, &quot;arm&quot;, &quot;baseline&quot;, cluster=&quot;clinic&quot;, table=TRUE)
+print(cl$scall)
+m &lt;- glm(event ~ arm + baseline, data=d, family=poisson())
+V &lt;- sandwich::vcovBS(m, cluster=~clinic, type=&quot;jackknife&quot;, center=&quot;estimate&quot;)
+ci &lt;- lmtest::coefci(m, vcov.=V, df=G-1)[&quot;arm&quot;, ]
+exp(c(coef(m)[&quot;arm&quot;], ci))
+
+Stata
+adopath ++ &quot;./summclust&quot;
+import delimited using &quot;practice.csv&quot;, asdouble
+sort clinic
+summclust event arm baseline, cluster(clinic) table nograph
+glm event arm baseline, family(poisson) link(log) vce(jackknife, cluster(clinic) mse) eform
+
+Never claim to have run code or inspected files without doing so. Distinguish expected results from verified output. Do not invent commands. The decision about how to start appears at the top. If this message is all you received, ask just the opening question.</p></details>
+<details id="offline-guide"><summary>Need the full scripts and practice data?</summary><p>Choose <strong>Copy complete instructions</strong> for the full guide, FAQ, fictional dataset, R and Stata scripts and expected results in one message. The full scripts work without summclust. The optional short commands use the version of summclust included in the practice pack. No web access is needed to read them. Running the scripts still requires the relevant software.</p>
 <div class="buttons"><a href="/care/ai/">Read the guide</a><a href="/care/ai/offline.txt" download>Save as text</a></div><p class="small">If the message is too long, attach the saved text file instead.</p></details>
 <div id="notice" role="status" aria-live="polite"></div><textarea hidden id="manual-copy" aria-label="Instructions to copy manually" readonly rows="7" style="width:100%"></textarea>
 <template id="full-instructions">Help me use CARE. The complete working instructions and fictional example are below. Work from this text even without web access. Start with the first response described below. Do not run anything unless asked. The reference figures below are expected values, not proof of execution.
