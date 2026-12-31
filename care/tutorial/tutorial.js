@@ -3,10 +3,10 @@
 const data=[{"c":6,"n":9,"tr":1,"w":0.003259,"loo":-1.061508365},{"c":15,"n":11,"tr":0,"w":0.00729,"loo":-1.074938752},{"c":9,"n":12,"tr":1,"w":0.01223,"loo":-1.079420607},{"c":18,"n":13,"tr":0,"w":0.008974,"loo":-1.066621854},{"c":5,"n":19,"tr":1,"w":0.02332,"loo":-1.18104347},{"c":17,"n":21,"tr":0,"w":0.016202,"loo":-1.014173221},{"c":13,"n":25,"tr":0,"w":0.022073,"loo":-1.199514842},{"c":14,"n":31,"tr":0,"w":0.023456,"loo":-1.024615669},{"c":4,"n":41,"tr":1,"w":0.033779,"loo":-1.075725257},{"c":8,"n":46,"tr":1,"w":0.058418,"loo":-1.119799438},{"c":10,"n":52,"tr":0,"w":0.087602,"loo":-1.318549016},{"c":16,"n":63,"tr":0,"w":0.055448,"loo":-0.681183668},{"c":2,"n":67,"tr":1,"w":0.136528,"loo":-1.080985857},{"c":11,"n":67,"tr":0,"w":0.165089,"loo":-1.172352695},{"c":1,"n":78,"tr":1,"w":0.252185,"loo":-1.379352507},{"c":7,"n":78,"tr":1,"w":0.094147,"loo":-0.654858568}],names=['Clarify','Apply','Refine','Evaluate'],Q=s=>document.querySelector(s),fmt=(v,n=3)=>v.toFixed(n).replace('-','−'),pct=a=>(a.w*100).toFixed(1)+'%',arm=a=>a.tr?'Intervention':'Control'
 let step=0,pick=14,omit=false,weights=false,extra=false
 function clinics(){
-return '<div class="cluster">'+data.map((a,k)=>{
+return '<div class="bubbleTitle">'+(weights?'Treatment partial leverage':'Patients per clinic')+'</div><div class="cluster">'+data.map((a,k)=>{
 let r=Math.sqrt(a.n)*3.6,colour=a.tr?'#006557':'#394960'
 let dots=Array.from({length:a.n},(_,j)=>'<circle cx="'+(40+3.35*Math.sqrt(j)*Math.cos(j*2.4))+'" cy="'+(40+3.35*Math.sqrt(j)*Math.sin(j*2.4))+'" r="1.43"/>').join('')
-return '<button data-clinic="' +k+'" aria-pressed="'+(pick===k)+'" title="Clinic '+a.c+' · '+a.n+' patients · '+pct(a)+'" aria-label="Clinic '+a.c+', '+a.n+' patients, '+arm(a)+'"><svg viewBox="0 0 80 80" aria-hidden="true" fill="'+colour+'"><circle cx="40" cy="40" r="'+(weights?Math.sqrt(a.w)*63:r+3)+'" fill="none" stroke="'+colour+'" '+(omit&&k===pick?'stroke-dasharray="4 3"':'')+'/>'+(omit&&k===pick?'':weights?'<circle cx="40" cy="40" r="'+(Math.sqrt(a.w)*63)+'" opacity=".35"/>':dots)+'</svg>'+(weights?pct(a):a.n)+'</button>'}).join('')+'</div><div class="legend"><span style="color:var(--g)">● Intervention</span><span>● Control</span><span>'+(weights?'Partial leverage':'Patients per clinic')+'</span></div>'}
+return '<button data-clinic="' +k+'" aria-pressed="'+(pick===k)+'" title="Clinic '+a.c+' · '+a.n+' patients · '+pct(a)+'" aria-label="Clinic '+a.c+', '+a.n+' patients, '+arm(a)+'"><svg viewBox="0 0 80 80" aria-hidden="true" fill="'+colour+'"><circle cx="40" cy="40" r="'+(weights?Math.sqrt(a.w)*63:r+3)+'" fill="none" stroke="'+colour+'" '+(omit&&k===pick?'stroke-dasharray="4 3"':'')+'/>'+(omit&&k===pick?'':weights?'<circle cx="40" cy="40" r="'+(Math.sqrt(a.w)*63)+'" opacity=".35"/>':dots)+'</svg>'+(weights?pct(a):a.n)+'</button>'}).join('')+'</div><div class="legend"><span style="color:var(--g)">● Intervention</span><span>● Control</span></div>'}
 function scale(){
 const xx=v=>50+(v+1.5)*460,x=xx(-1.079),y=xx(omit?data[pick].loo:-1.079)
 return '<svg viewBox="0 0 560 116" aria-hidden="true"><text x="'+x+'" y="23" font-size="17" fill="#394960" text-anchor="middle">All clinics · −1.079</text><path d="M50 66H510 M'+x+' 33V77" stroke="#4a5e60" stroke-width="2"/><path d="M'+x+' 66H'+y+'" stroke="#006557" stroke-width="5"/><circle cx="'+y+'" cy="66" r="9" fill="#006557"/><g fill="#4a5e60" font-size="16"><text x="35" y="100">−1.5</text><text x="280" y="100" text-anchor="middle">PHQ-9 points</text><text x="485" y="100">−0.5</text></g></svg>'
@@ -36,7 +36,7 @@ left+='<div class="buttons"><button id="toggle">'+(weights?'Show patient counts'
 side+='<div class="figure">'+a.n+' patients</div><div class="row">Partial leverage <strong>'+pct(a)+'</strong></div><p>Clinics 1 and 7 each contributed 78 patients at follow-up, yet their shares are 25.2% and 9.4%. Size alone cannot tell you how much a clinic matters.</p><p class="small">Compare the two clinics with 78 patients. Then check what happens when each is omitted.</p>'
 }else if(step===1){
 left+=scale()+'<div class="buttons"><button id="toggle" class="primary">'+(omit?'Restore clinic '+a.c:'Omit clinic '+a.c)+'</button><button id="twin">Compare 78-patient clinics</button></div>'
-side+='<div class="figure">'+fmt(omit?a.loo:-1.079)+' points</div><div class="k">'+(omit?'Without clinic '+a.c:'All 16 clinics')+'</div><p>'+(omit?'With all clinics the estimate is −1.079. Omitting this one makes the apparent benefit '+(a.loo < -1.079?'larger.':'smaller.'):'The full estimate favours treatment by just over one point. The vertical tick marks this estimate throughout.')+'</p><p class="small">CV3 uses all 16 deletion estimates to measure uncertainty. This check gives no reason by itself to exclude a clinic.</p>'
+side+='<div class="figure">'+fmt(omit?a.loo:-1.079)+' points</div><div class="k">'+(omit?'Without clinic '+a.c:'All 16 clinics')+'</div><p>'+(omit?'With all clinics the estimate is −1.079. Omitting this one makes the apparent benefit '+(a.loo < -1.079?'larger.':'smaller.'):'The full estimate favours treatment by just over one point. The vertical tick marks this estimate throughout.')+'</p><p class="small">All 16 clinics · CV3 95% interval: −2.579 to 0.421 points. All 16 refits inform this interval. Keep every clinic in the estimate.</p>'
 }else if(step===2){
 left+='<div class="buttons"><button class="primary" id="toggle">'+(extra?'Show Apply alone':'Add exchangeable GEE')+'</button></div>'
 side='<div class="k">Optional step</div><h3>'+(extra?'Two choices changed':'Start with Apply')+'</h3><p>'+(extra?'The GEE uses one working correlation for every pair within any clinic. That can change clinic weights. The variance estimator also changes from CV3 to CV1, so we cannot tell how much each change contributed.':'The GLM interval includes both improvement and a small worsening. Add the exchangeable GEE refitted in the CARE paper to compare the two intervals.')+'</p><p class="small">Unequal clinic sizes alone do not disprove exchangeability. With just 16 clinics, how reliable is the narrower interval?</p>'
@@ -58,7 +58,7 @@ else if(el.id==='twin'){pick=pick===14?15:14;if(step===1)omit=true}
 else if(step===0)weights=!weights;else if(step===1)omit=!omit;else extra=!extra
 render();Q(sel).focus({preventScroll:true})}
 Q('#back').onclick=()=>go(step-1)
-Q('#next').onclick=()=>{if(step===3){location.hash='diagnostics'}else go(step+1)}
+Q('#next').onclick=()=>{if(step===3){Q('#diagnostics').open=true;location.hash='diagnostics';Q('#diagnostics').scrollIntoView()}else go(step+1)}
 async function copyCARE(full){
  const value=full?Q('#full-instructions').content.textContent:Q('#prompt').textContent;
  const box=Q('#manual-copy'), notice=Q('#notice'), button=Q(full?'#copy-full':'#copy');
@@ -175,6 +175,8 @@ function update(animate=false){
  const d=results[group],fig=3+Object.keys(results).indexOf(String(group))
  slider.value=point
  Q('#gammaNumber').textContent=point
+ document.querySelectorAll('[data-size]').forEach(el=>el.classList.toggle('current',Number(el.dataset.size)===point))
+ Q('#rangeRead').textContent=([0,2,4].includes(point)?'Highlighted setting matches the slider. ':'No published range for this slider setting. ')+'The chart ends at γ = 6. The paper also illustrates γ = 8.'
  slider.setAttribute('aria-valuetext',point===0?'0, equal sizes':point===6?'6, most uneven in this panel':point+' of 6')
  wrap.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.g)===group))
  keys.forEach(m=>{
@@ -239,12 +241,13 @@ function toggleRefine(){
 }
 Q('#refinement').onchange=toggleRefine
 toggleRefine()
-document.querySelectorAll('[data-lang]').forEach(btn=>btn.onclick=()=>{
-  document.querySelectorAll('[data-lang]').forEach(b=>{
-    b.setAttribute('aria-pressed',b===btn)
-    Q('#'+b.dataset.lang).hidden=b!==btn
-  })
-})
+function chooseLanguage(lang){
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)))
+  document.querySelectorAll('[data-language]').forEach(panel=>panel.hidden=panel.dataset.language!==lang)
+  for(const id of ['rscript','stata']) Q('#'+id).hidden=id!==lang
+}
+document.querySelectorAll('[data-lang]').forEach(btn=>btn.onclick=()=>chooseLanguage(btn.dataset.lang))
+chooseLanguage('rscript')
 const navLinks=Array.from(document.querySelectorAll('aside a')),sections=navLinks.map(a=>Q(a.hash))
 function mark(){
   let id=0
@@ -271,7 +274,7 @@ function showShort(k){
  }
  document.querySelectorAll('.geeOnly').forEach(el=>el.hidden=k!=='mean')
  Q('#shortTitle').textContent=topics[k][0]
- Q('#refineNote').textContent=k==='mean'?'Compare Apply with the planned exchangeable GEE in Refine.':'This example shows Clarify and Apply. If your team planned a GEE, use that fit for Refine and compare the same effect measure.'
+ Q('#refineNote').textContent=k==='mean'?'This fictional trial planned an exchangeable GEE.':'This example shows Clarify and Apply.'
  Q('#clinicLesson').hidden=k!=='rr'||view!=='clinics'
  Q('#logNote').hidden=!['rr','rate'].includes(k)
 }
@@ -279,7 +282,7 @@ document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
  const before=b.dataset.plan==='before'
  Q('#comparePlan').classList.toggle('before',before)
  document.querySelectorAll('[data-plan]').forEach(x=>x.setAttribute('aria-pressed',x===b))
- Q('#planStatus').textContent=before?'The plan reports one estimate. How sensitive is it to the working correlation and variance method?':'CARE adds two outputs. The prespecified primary analysis keeps its role.'
+ Q('#planStatus').textContent=before?'The plan reports one estimate. How sensitive is the conclusion to the assumptions behind it?':'CARE adds two outputs. The prespecified primary analysis keeps its role.'
 })
 document.querySelectorAll('[data-snippet]').forEach(b=>b.onclick=async()=>{
  const el=Q('#'+b.dataset.snippet)
@@ -374,13 +377,13 @@ filter()
  }
  keys.onclick=e=>{const b=e.target.closest('button');if(b)profile(Number(b.dataset.diagnostic))}
  profile(0);Q('#clinicProfile').hidden=false
- // Table 13, observed clinic sizes only. No interpolation.
- const saved={0:[30,30,'0.000'],2:[9,79,'0.617'],4:[2,124,'1.104'],8:[1,215,'1.374']}
- function spread(g){
-  const [lo,hi,c]=saved[g]
-  document.querySelectorAll('[data-spread]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.spread)===g))
-  Q('#spreadRead').innerHTML='<div class="profileValues">'+[['Smallest',lo],['Largest',hi],['CoV',c]].map(([l,x])=>'<span>'+l+'<strong>'+x+'</strong></span>').join('')+'</div><div class="profileRange spreadRange" aria-hidden="true"><i style="left:'+100*lo/220+'%;right:'+(100-100*hi/220)+'%"></i><b style="left:'+100*30/220+'%"></b></div><div class="small">Range in patients per clinic · fixed scale from 0 to 220 · line at the planned average of 30</div>'
- }
- document.querySelectorAll('[data-spread]').forEach(b=>b.onclick=()=>spread(Number(b.dataset.spread)))
- spread(2);Q('#spreadDemo').hidden=false
 })()
+function revealSection(){
+ const node=document.getElementById(location.hash.slice(1))
+ if(!node)return
+ let changed=false
+ if(node.closest('#scope') && Q('#qSearch').value){Q('#qSearch').value='';Q('#qSearch').dispatchEvent(new Event('input'))}
+ for(let el=node;el;el=el.parentElement)if(el.tagName==='DETAILS'&&!el.open){el.open=true;changed=true}
+ if(changed)requestAnimationFrame(()=>node.scrollIntoView({block:'start'}))
+}
+window.addEventListener('hashchange',revealSection);revealSection()

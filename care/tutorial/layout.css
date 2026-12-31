@@ -38,3 +38,14 @@ main .wide caption{text-align:left;white-space:normal}
  .story table.links3 :is(td,th){padding:8px 3px;font-size:13px}
  .rangeTiles{grid-template-columns:repeat(2,1fr)}
 }
+
+.story .lesson .languageChoice{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:14px}
+.story .lesson .languageChoice button{min-width:55px;min-height:42px;padding:6px 13px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--sub);box-shadow:none}
+.story .lesson .languageChoice button[aria-pressed=true]{border-color:var(--green);color:var(--green);font-weight:700}
+.story .lesson .languagePanel{position:relative;padding-top:1px}
+.story .lesson .languagePanel[hidden]{display:none}
+.story .lesson .languagePanel button{position:absolute;right:5px;top:7px;background:transparent;color:var(--green);border:none;box-shadow:none;font-weight:600}
+.story .lesson .languagePanel pre{margin:0;padding-top:44px}
+.story .lesson .languagePanel p{margin:0;padding:9px 70px 9px 0;overflow-wrap:anywhere}
+.story .lesson .languagePanel p~pre{padding-top:14px}
+.story .lesson button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
