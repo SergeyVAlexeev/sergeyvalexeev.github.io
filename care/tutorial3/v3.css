@@ -1,0 +1,40 @@
+.finish,.links2>div{border-left:3px solid var(--g);padding:16px 18px;background:var(--pale);color:var(--ink)}
+.finish{margin:28px 0}
+.links2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+#case-answer[hidden],.scrollhint{display:none}
+main .wide{max-width:100%;overflow-x:auto}
+main .wide table{table-layout:auto;border-collapse:separate;border-spacing:0}
+main .wide table :is(th,td){padding:9px 12px;white-space:nowrap;overflow-wrap:normal;font-size:14px}
+main .wide tr>:first-child{position:sticky;left:0;background:var(--paper);box-shadow:1px 0 var(--r);z-index:1;min-width:5em}
+main .wide caption{text-align:left;white-space:normal}
+@media(max-width:720px){
+ .scrollhint{display:block}
+ main table.pair,main table.pair tbody{display:block;width:100%}
+ main table.pair tr:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ main table.pair tr:not(:first-child){display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+ main table.pair tr:not(:first-child)>*{display:flex;justify-content:space-between;padding:8px 12px;white-space:nowrap;font-size:15px;width:auto}
+ main table.pair th[scope]{background:var(--wash);font-weight:bold}
+ main table.pair td::before{color:var(--sub)}
+ main table.pair td:nth-child(2)::before{content:'Estimate'}
+ main table.pair td:nth-child(3)::before{content:'Standard error'}
+ main table.pair td:nth-child(4)::before{content:'95% interval'}
+ main #fitInfo .wide table :is(td,th){padding:7px 6px}
+}
+
+#schools,#apply,#refine,#evaluate,details[id]{scroll-margin-top:82px}
+.story .lesson pre{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:14px;line-height:1.55;padding:14px;background:var(--wash);color:var(--ink)}
+.story .lesson .commandLine{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.story .lesson button{padding:5px 12px;font-size:14px}
+.story table.links3 :is(td,th){text-align:left;overflow-wrap:normal;white-space:normal;word-break:normal;padding:10px 6px}
+.story table.links3{table-layout:auto}
+.bubbleTitle{font-weight:650;text-align:center;margin:8px 0 16px}
+.rangeTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.rangeTiles div{display:grid;gap:2px;text-align:center;border:1px solid var(--r);border-radius:7px;padding:7px 2px;font-size:14px}
+.rangeTiles .current{background:var(--pale);border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+#ranges{margin-top:18px}
+#practice>summary,#nexttrial summary{color:var(--g)}
+#nexttrial .note{padding:16px;border-left:3px solid var(--g);background:var(--pale)}
+@media(max-width:500px){
+ .story table.links3 :is(td,th){padding:8px 3px;font-size:13px}
+ .rangeTiles{grid-template-columns:repeat(2,1fr)}
+}
